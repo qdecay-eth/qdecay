@@ -1,0 +1,18 @@
+{
+  "contract": "WrappedQDCY",
+  "chainId": 1,
+  "address": "0xde667d41e83b395a29c305260abd28b7cd42db6d",
+  "deployTx": "0x329e29f4a03f174a179566a2953123d34885ba53a3860d286da34af32ff40a46",
+  "deployer": "0xdAc3322Ad33dc5C6573005644A938041aa557dc2",
+  "constructorArgs": {
+    "name": "Wrapped QDECAY",
+    "symbol": "wQDCY",
+    "owner": "0xdAc3322Ad33dc5C6573005644A938041aa557dc2",
+    "attester": "0xdAc3322Ad33dc5C6573005644A938041aa557dc2",
+    "maxInscriptionSupply": "21000000000"
+  },
+  "blockNumber": 26579928,
+  "gasUsed": 1061142,
+  "sourceSha256": "7c0319418f61a5d18a7bb8c88342cd6ecd9ecd1aba294edc5637e678de1685d3",
+  "deployedAt": "2026-12-07T17:47:00.066Z"
+}

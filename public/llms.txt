@@ -1,0 +1,32 @@
+# QDECAY (QDCY) — Agent Instructions
+
+Quantum-decay inscription token on Ethereum mainnet. Website: https://qdecay.com
+Source: https://github.com/zsf196921-cmyk/qdecay
+
+## Rules
+- 0% developer reserve, no premine. 100% mined.
+- Max supply 21,000,000,000 QDCY. Per mint: 50,000 or 100,000.
+- Minting opens 1 hour after the genesis deploy inscription.
+- Unminted quota decays 21,000,000/hour, starting 2 hours after deploy.
+- Tiered burn: network rate >200/300/400/500 lots/hour burns extra
+  20k/30k/50k/80k quota per 100k lot. Tier follows the rolling rate.
+- Epoch burn: rate >1,600 lots/hour burns 5%起, max 60% of remaining
+  quota per epoch (~6 min).
+- Proof: 128 sub-proofs, 14-qubit interference simulation, difficulty
+  rises with minted progress (135,000 → 200,000 ppm) plus dynamic adjustment.
+- Market opens only after minting completes. Transfers/split/merge work
+  immediately after minting.
+
+## Mining with a bot / agent
+1. Clone the repo, Node.js 22+.
+2. Fund a dedicated hot wallet with a small amount of ETH for gas.
+3. CPU: `node src/cli.js mine --broadcast` (see README for env vars).
+4. GPU: build the CUDA miner in `gpu/cuda/`, then
+   `node src/cli.js mine --gpu --broadcast`.
+5. Each mint is one 0-value self-transfer carrying the inscription JSON.
+   The proof is bound to your address, anchor block and tx nonce.
+
+## API
+- GET https://qdecay.com/api/config
+- GET https://qdecay.com/api/overview
+- GET https://qdecay.com/api/tokens/QDCY

@@ -1,0 +1,33 @@
+{
+  "description": "QDECAY: inscription mining token with quantum-interference-style PoW, supply decay, indexer-tracked balances. Zero dependencies.",
+  "engines": {
+    "node": ">=24"
+  },
+  "license": "MIT",
+  "name": "qdecay-protocol",
+  "scripts": {
+    "balance": "node src/cli.js balance",
+    "deploy": "node src/cli.js deploy",
+    "holders": "node src/cli.js holders",
+    "indexer": "node src/cli.js indexer",
+    "mine": "node src/cli.js mine",
+    "mine:offline": "node src/cli.js mine --offline",
+    "selftest": "node src/cli.js selftest",
+    "test": "node --test",
+    "transfer": "node src/cli.js transfer",
+    "wallet:new": "node src/cli.js wallet:new",
+    "checkpoint": "node src/cli.js checkpoint",
+    "verify": "node src/cli.js verify",
+    "simulate": "node scripts/simulate.mjs",
+    "split": "node src/cli.js split",
+    "merge": "node src/cli.js merge",
+    "deposit": "node src/cli.js deposit",
+    "tranches": "node src/cli.js tranches",
+    "reserve": "node src/cli.js reserve",
+    "transfer-tranche": "node src/cli.js transfer-tranche",
+    "redeem-release": "node src/cli.js redeem-release",
+    "deploy:wrapper": "node scripts/deploy-wrapper.mjs"
+  },
+  "type": "module",
+  "version": "0.2.1"
+}

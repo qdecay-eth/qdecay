@@ -1,0 +1,22 @@
+[Unit]
+Description=QDECAY indexer and frontend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=qdecay
+Group=qdecay
+WorkingDirectory=/opt/qdecay
+EnvironmentFile=/etc/qdecay/indexer.env
+ExecStart=/usr/bin/node src/cli.js indexer
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/qdecay/data
+
+[Install]
+WantedBy=multi-user.target
