@@ -15,26 +15,25 @@ export const PROOF_TYPES = Object.freeze(['sha256', 'quantum']);
 export const DEFAULT_TOKEN = Object.freeze({
   tick: 'QDCY',
   max: '21000000000', // 210亿
-  lim: '100000', // per-mint limit (one lot)
+  lim: '50000', // per-mint limit (one lot)
   proof: 'quantum', // proof type: 'quantum' | 'sha256'
-  // Quantum difficulty calibrated so one lot takes ~30s on an RTX 4070-class
-  // GPU miner (~150,000 eval/s): 128 sub-proofs at 135,000 ppm is an expected
-  // ~4.6M evaluations per mint (300k-sample tail calibration, see README).
-  ppm: 135000, // quantum: base peak-probability threshold per sub-proof (ppm)
-  ppmCurve: 65000, // quantum: extra ppm added by steep supply curve at 100% (=> 200,000)
+  // Quantum difficulty calibrated for browser multi-worker / 8-thread CPU:
+  // 32 sub-proofs at 120,000 ppm, roughly 1-4 minutes per 50k lot.
+  ppm: 120000, // quantum: base peak-probability threshold per sub-proof (ppm)
+  ppmCurve: 15000, // quantum: extra ppm added by steep supply curve at 100% (=> 135,000)
   bits: 16, // sha256: base difficulty, leading zero bits per sub-proof
   curve: 4, // sha256: extra bits added by the supply curve at 100% minted
-  drift: 32, // anchor block stays valid for this many blocks
+  drift: 64, // anchor block stays valid for this many blocks
   delay: 5, // anchor must be at least this many blocks old
-  subs: 128, // sub-proofs required per mint
+  subs: 32, // sub-proofs required per mint
   decayPerHour: '21000000', // unminted quota destroyed per hour
   decayDelay: 7200, // seconds after deploy before time decay starts (2h)
   mintDelay: 3600, // seconds after deploy before minting opens (1h)
   epochBlocks: 30, // dynamic-difficulty epoch length (~6 min on Ethereum)
   targetLotsPerEpoch: 20, // dynamic-difficulty target mint rate (200 lots/hour)
   windowEpochs: 10, // rolling window of epochs compared against target (1h)
-  ppmMin: 135000, // dynamic-difficulty lower bound (= base; never eases below)
-  ppmMax: 225000, // dynamic-difficulty upper bound (base + curve + max adj)
+  ppmMin: 120000, // dynamic-difficulty lower bound (= base; never eases below)
+  ppmMax: 170000, // dynamic-difficulty upper bound (base + curve + max adj)
   // FOMO-accelerated decay: at or below this rolling mint rate only the
   // time decay above applies. Above it, each mint also burns alpha * amt
   // of quota, alpha = clamp(0.4 * log2(rate / fomoRate)^2, 0, cap):
@@ -326,14 +325,13 @@ export function expectedTriesPerSubProof(bits) {
 
 /**
  * Quantum difficulty: peak-probability threshold (ppm) for the next mint.
- * Piecewise-steep in minted fraction. Defaults: 135,000 ppm at 0% minted,
- * ~160,000 at 10%, ~178,000 at 50%, ~194,000 at 90%, 200,000 at 100%
+ * Piecewise-steep in minted fraction. Defaults: 120,000 ppm at 0% minted,
+ * ~125,800 at 10%, ~129,900 at 50%, ~133,600 at 90%, 135,000 at 100%
  * (before dynamic adjustment).
  */
-// Steep progress curve (user-set 2026-12-09): share of ppmCurve reached at
-// each minted fraction. With defaults (135k base + 65k curve) expected time
-// per lot on a ~150k eval/s GPU: start ~30s, 10% ~1.5m, 30% ~3m, 50% ~4.5m,
-// 80% ~7m, 90% ~11m, 100% ~16m (tail-calibration estimates).
+// Steep progress curve: share of ppmCurve reached at each minted fraction.
+// With defaults (120k base + 15k curve, 32 sub-proofs) a browser multi-worker
+// miner targets roughly 1-4 minutes per 50k lot at base difficulty.
 const PPM_CURVE_POINTS = [
   [0, 0], [0.1, 0.385], [0.3, 0.554], [0.5, 0.662],
   [0.8, 0.785], [0.9, 0.908], [1, 1],
@@ -453,8 +451,8 @@ export function windowMintStats(token, blockNumber) {
 /**
  * FOMO activity-decay multiplier alpha x1000, tiered by rolling rate R
  * (lots/hour over previous window; dynamic: tier rises/falls with R):
- *   R <= 200: 0 | R > 200: 0.2 (burn 20k per 100k lot)
- *   R > 300: 0.3 (30k) | R > 400: 0.5 (50k) | R > 500: 0.8 (80k)
+ *   R <= 200: 0 | R > 200: 0.2 (burn 10k per 50k lot)
+ *   R > 300: 0.3 (15k) | R > 400: 0.5 (25k) | R > 500: 0.8 (40k)
  * Legacy deploys without fomoRate/fomoCap fields have alpha = 0 forever.
  */
 export function fomoAlpha(token, blockNumber) {

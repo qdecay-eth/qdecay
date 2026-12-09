@@ -172,13 +172,72 @@ async function fetchJson(url) {
   return res.json();
 }
 
-async function tokenParamsFromServer(tick) {
-  const server = env('QDECAY_SERVER_URL', 'http://127.0.0.1:8787').replace(/\/+$/, '');
+// Indexer API base URL: an explicit QDECAY_SERVER_URL always wins.
+// On Ethereum mainnet the public indexer is the default so external
+// miners get live difficulty/quota without extra configuration; other
+// chains default to a locally running indexer.
+function serverUrl() {
+  const explicit = env('QDECAY_SERVER_URL');
+  if (explicit) return explicit.replace(/\/+$/, '');
+  return Number(env('QDECAY_CHAIN_ID', '11155111')) === 1
+    ? 'https://qdecay.com'
+    : 'http://127.0.0.1:8787';
+}
+
+async function fetchServerToken(tick) {
+  const server = serverUrl();
   try {
     const data = await fetchJson(`${server}/api/tokens/${tick}`);
-    return data.token;
-  } catch {
-    return null;
+    return { token: data.token ?? null, server, error: data.token ? null : 'empty token response' };
+  } catch (err) {
+    return { token: null, server, error: err.message };
+  }
+}
+
+async function tokenParamsFromServer(tick) {
+  return (await fetchServerToken(tick)).token;
+}
+
+// Mainnet live-mining gate: never search for a proof (and never
+// broadcast) until the indexer API reports the deployed token and the
+// mint opening time has passed. Polls instead of failing so a miner
+// can be started before genesis / before minting opens and begins on
+// its own. Returns the server token, or null when the mintable quota
+// is exhausted (caller exits normally).
+async function waitForMainnetToken(tick, requestedAmt) {
+  const pollMs = Math.max(250, Number(env('QDECAY_MINE_POLL_MS', '30000')) || 30000);
+  for (;;) {
+    const { token, server, error } = await fetchServerToken(tick);
+    let reason = null;
+    if (!token) {
+      reason = /HTTP 404/.test(error ?? '')
+        ? `genesis not deployed yet (${server} has no ${tick} token)`
+        : `indexer API unreachable at ${server} (${error})`;
+    } else {
+      if (requestedAmt !== undefined) {
+        const allowed = allowedMintAmounts({ lim: token.lim });
+        if (!allowed.includes(BigInt(requestedAmt))) {
+          throw new Error(
+            `--amt must be ${allowed.join(' or ')} (half/full lot per server lim ${token.lim})`
+          );
+        }
+      }
+      const remaining = token.remaining !== undefined ? BigInt(token.remaining) : null;
+      const maxAmt = token.maxMintAmount !== undefined ? BigInt(token.maxMintAmount) : null;
+      if (remaining === 0n || maxAmt === 0n) return null;
+      const opensAt = Number(token.mintOpensAt ?? 0);
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (opensAt > nowSec) {
+        reason =
+          `minting not open yet (opens ${new Date(opensAt * 1000).toISOString()}, ` +
+          `in ${opensAt - nowSec}s)`;
+      } else {
+        return token;
+      }
+    }
+    const retryIn = pollMs >= 1000 ? `${Math.round(pollMs / 1000)}s` : `${pollMs}ms`;
+    console.log(`waiting: ${reason}; retrying in ${retryIn} (Ctrl+C to stop)`);
+    await new Promise((r) => setTimeout(r, pollMs));
   }
 }
 
@@ -255,7 +314,7 @@ async function cmdBalance(positional) {
     const wei = hexToBigInt(await rpc('eth_getBalance', [address, 'latest']));
     console.log(`ETH balance: ${Number(wei) / 1e18}`);
   }
-  const server = env('QDECAY_SERVER_URL', 'http://127.0.0.1:8787').replace(/\/+$/, '');
+  const server = serverUrl();
   try {
     const data = await fetchJson(`${server}/api/address/${address}`);
     for (const [tick, bal] of Object.entries(data.balances)) {
@@ -270,7 +329,7 @@ async function cmdBalance(positional) {
 
 async function cmdHolders(flags) {
   const tick = (flags.tick ?? tokenFromEnv().tick).toUpperCase();
-  const server = env('QDECAY_SERVER_URL', 'http://127.0.0.1:8787').replace(/\/+$/, '');
+  const server = serverUrl();
   const limit = Number(flags.limit ?? 25);
   const offset = (Math.max(1, Number(flags.page ?? 1)) - 1) * limit;
   const data = await fetchJson(`${server}/api/tokens/${tick}?offset=${offset}&limit=${limit}`);
@@ -423,7 +482,7 @@ async function cmdTranches(flags, positional) {
       ? privateKeyToAddress(env('QDECAY_PRIVATE_KEY'))
       : null);
   if (!address || !isAddress(address)) throw new Error('usage: tranches [0xAddress] [--tick QDCY]');
-  const server = env('QDECAY_SERVER_URL', 'http://127.0.0.1:8787').replace(/\/+$/, '');
+  const server = serverUrl();
   const tick = (flags.tick ?? token.tick).toUpperCase();
   const data = await fetchJson(`${server}/api/tranches/${address}?tick=${tick}`);
   console.log(`${tick} tranches for ${address}: ${data.tranches.length}`);
@@ -448,7 +507,7 @@ async function cmdReserve(flags) {
   // totalSupply is never forwarded to the server as a caller-supplied
   // wrappedSupply (that was the old, trust-me pattern); --wrapped-supply
   // is sent only as an explicitly manual/unverified calculation.
-  const server = env('QDECAY_SERVER_URL', 'http://127.0.0.1:8787').replace(/\/+$/, '');
+  const server = serverUrl();
   const query = new URLSearchParams({ tick, custody });
   if (manualSupply !== undefined) query.set('wrappedSupply', String(manualSupply));
   const res = await fetch(`${server}/api/reserve?${query}`, {
@@ -507,7 +566,10 @@ async function cmdMine(flags) {
   const threads = flags.threads ? Number(flags.threads) : defaultThreads();
   const count = Math.max(1, Number(flags.count ?? 1));
   const amt = flags.amt ?? token.lim;
-  if (flags.amt !== undefined && !flags.offline &&
+  // On mainnet the half/full amounts come from the server token's lim
+  // and are validated by the wait gate; elsewhere use local defaults.
+  const isMainnet = Number(env('QDECAY_CHAIN_ID', '11155111')) === 1;
+  if (flags.amt !== undefined && !flags.offline && !isMainnet &&
       !allowedMintAmounts(token).includes(BigInt(flags.amt))) {
     throw new Error(`--amt must be ${allowedMintAmounts(token).join(' or ')} (half/full lot)`);
   }
@@ -559,7 +621,15 @@ async function cmdMine(flags) {
   // required difficulty changes mid-search.
   for (let round = 1; round <= count; round++) {
     for (let attempt = 1; ; attempt++) {
-      const serverToken = await tokenParamsFromServer(token.tick);
+      // Mainnet: block here (polling) until genesis is deployed and
+      // minting is open; exhausted quota exits normally.
+      const serverToken = chainId === 1
+        ? await waitForMainnetToken(token.tick, flags.amt)
+        : await tokenParamsFromServer(token.tick);
+      if (chainId === 1 && serverToken === null) {
+        console.log('mintable quota exhausted; nothing to mine');
+        return;
+      }
       const liveProofType = serverToken?.proof ?? proofType;
       const bits = Number(flags.bits ?? serverToken?.bits ?? difficultyBits(0n, token));
       const ppm = Number(flags.ppm ?? serverToken?.ppm ?? difficultyPpm(0n, token));
@@ -570,7 +640,7 @@ async function cmdMine(flags) {
       // a full lot, final partial below half lot at exhaustion.
       const maxAmt = serverToken?.maxMintAmount !== undefined
         ? BigInt(serverToken.maxMintAmount) : BigInt(token.lim);
-      const [halfLot, fullLot] = allowedMintAmounts(token);
+      const [halfLot, fullLot] = allowedMintAmounts({ lim: serverToken?.lim ?? token.lim });
       const mintAmt = flags.amt ??
         (maxAmt >= fullLot ? fullLot : maxAmt >= halfLot ? halfLot : maxAmt).toString();
       if (BigInt(mintAmt) === 0n) {
@@ -805,7 +875,7 @@ async function cmdIndexer(flags) {
 
 async function cmdCheckpoint(flags) {
   const tick = (flags.tick ?? tokenFromEnv().tick).toUpperCase();
-  const server = env('QDECAY_SERVER_URL', 'http://127.0.0.1:8787').replace(/\/+$/, '');
+  const server = serverUrl();
   const heightQuery = flags.height !== undefined ? `&height=${Number(flags.height)}` : '';
   const record = await fetchJson(`${server}/api/checkpoint?tick=${tick}${heightQuery}`);
   console.log(
@@ -961,7 +1031,10 @@ function printHelp() {
   mine --offline [--proof quantum|sha256] [--ppm N] [--bits N]
                              offline proof benchmark (default proof: quantum)
   mine [--count N] [--threads N] [--max-gwei G] [--broadcast]
-                             mine against live RPC anchor (dry-run unless --broadcast)
+                             mine against live RPC anchor (dry-run unless
+                             --broadcast; --count defaults to 1 lot; on
+                             mainnet waits/polls until genesis is deployed
+                             and minting is open, then starts by itself)
   mine --gpu [--gpu-bin PATH] [--gpu-batch N] [--gpu-device N]
                              search with the native CUDA miner (gpu/cuda);
                              same anchor/difficulty refresh + dry-run safety

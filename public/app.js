@@ -26,11 +26,10 @@ const I18N = {
     brandSub: 'quantum decay inscription terminal',
     tabOverview: 'Terminal', tabMine: 'Mine', tabMarket: 'Market', tabStudio: 'Studio',
     connect: 'Connect wallet',
-    footerNote: 'QDCY is an inscription token: no ERC-20 contract for the base asset, balances are tracked by the verifiable indexer. Wrapped wQDCY is a separate ERC-20.',
-    demoBanner: '',
+    footerNote: 'QDCY is an inscription token: no ERC-20 contract for the base asset, balances are tracked by the verifiable indexer. No wrapper contract is configured for V2 yet.',
     preGenesis: 'PRE-GENESIS — 0% developer reserve. 100% mined, no premine.',
-    apiDown: 'Indexer API unreachable. Stats, market and balances cannot load. Retry, or explore with demo data.',
-    retry: 'Retry', tryDemo: 'Demo Mode', loading: 'Loading…', noData: 'No data yet.', copy: 'Copy', copied: 'Copied',
+    apiDown: 'Indexer API unreachable. Stats, market and balances cannot load. Retry.',
+    retry: 'Retry', loading: 'Loading…', noData: 'No data yet.', copy: 'Copy', copied: 'Copied',
     live: 'LIVE', preGenesisTag: 'PRE-GENESIS', exhaustedShort: 'COMPLETE',
     startMiningCta: 'Start Mining', auditLedgerCta: 'Verify Ledger',
     nextDecayIn: 'Next hourly decay', fomoBurnRate: 'FOMO Burn Rate',
@@ -48,7 +47,7 @@ const I18N = {
     // cockpit & FOMO simulator
     benchEyebrow: 'OPTICAL INTERFERENCE LITHOGRAPHY BENCH',
     benchTitle: 'Quantum Decay Wafer',
-    subMatrixTitle: '128 SUB-PROOFS MATRIX',
+    subMatrixTitle: '32 SUB-PROOFS MATRIX',
     simEyebrow: 'DECAY',
     simTitle: 'FOMO Compression Engine',
     simLiveBadge: 'LIVE SYNC', simOverrideBadge: 'SIMULATING',
@@ -64,12 +63,12 @@ const I18N = {
     // 7 mechanics
     mechSection: '7 Core Protocol Mechanics (Live Telemetry)',
     m1Title: '01 · Hourly Decay', m1Desc: 'Unminted quota decays 21M/hr baseline, starting 2 hours after deploy.',
-    m2Title: '02 · FOMO Acceleration', m2Desc: 'Tiered burn by network rate: >200/300/400/500 lots/h burns extra 20k/30k/50k/80k quota per lot. Tier falls when rate falls.',
+    m2Title: '02 · FOMO Acceleration', m2Desc: 'Tiered burn by network rate: >200/300/400/500 lots/h burns extra 10k/15k/25k/40k quota per lot. Tier falls when rate falls.',
     m3Title: '03 · Dynamic Difficulty', m3Desc: 'Difficulty rises with minted progress: ~30s per lot on GPU at start, slower later.',
-    m4Title: '04 · Split / Merge / Transfer', m4Desc: '100k per standard lot — split to arbitrary amounts, merge tranches, or transfer anytime.',
+    m4Title: '04 · Split / Merge / Transfer', m4Desc: '50k per standard lot — split to arbitrary amounts, merge tranches, or transfer anytime.',
     m5Title: '05 · Post-Mint Market', m5Desc: 'Transfers active during mint; built-in orderbook unlocks at 100% to deter early flipping.',
     m6Title: '06 · Verifiable Ledger', m6Desc: 'Deterministic state root & replayable indexer — anyone can audit any address balance.',
-    m7Title: '07 · wQDCY Reserve Ready', m7Desc: 'Mainnet wQDCY ERC-20 contract deployed; bridge & DEX liquidity stay closed for now.',
+    m7Title: '07 · wQDCY Wrapper Pending', m7Desc: 'No V2 wrapper contract is configured yet; bridge & DEX liquidity stay closed.',
     openStudio: 'Open Studio →', openAudit: 'Audit Ledger →', openMarket: 'Inspect Market →',
     // audit drawer
     auditEyebrow: 'VERIFIABLE LEDGER', auditTitle: 'State Root & Balance Proof',
@@ -93,7 +92,7 @@ const I18N = {
     noWallet: 'No injected wallet found (window.ethereum). Install a wallet extension to mine or trade.',
     mining: 'Mining…', proofReady: 'Proof complete. Review and click send — the anchor expires soon.',
     anchorExpiresIn: 'anchor valid for ~{n} more blocks',
-    mineSyncTitle: '128 Sub-Proofs Synchronizer',
+    mineSyncTitle: '32 Sub-Proofs Synchronizer',
     mineOscTitle: '14-Qubit Quantum Interference Oscilloscope',
     mineThreshold: 'Difficulty Threshold',
     mineLockedTag: 'PROOF LOCKED',
@@ -106,7 +105,6 @@ const I18N = {
     mineLogTitle: 'Worker Event Stream',
     mineLogClear: 'Clear',
     mineQuickMax: 'MAX',
-    mineDemoHint: 'Click Start Mining in Demo mode to watch live 128-slot matrix + oscilloscope threshold capture.',
     // market
     floor: 'Floor (total)', floorPer100k: 'Floor / 100k QDCY',
     volume: 'Volume', listed: 'Active listings', sales: 'Sales', listings: 'Orderbook (lowest unit price first)',
@@ -118,7 +116,6 @@ const I18N = {
     marketClosed: 'Market unlocks automatically when remaining mintable quota reaches 0.',
     marketLockedTitle: 'Built-in Market Locked During Minting',
     marketLockedDesc: 'Transfers, splitting and merging work during minting; the built-in orderbook unlocks automatically once remaining quota reaches 0 to deter early flipping.',
-    demoToggleLock: 'Preview Locked State', demoToggleOpen: 'Preview Open Market',
     buyConfirm: 'Buy {amt} QDCY for {price} ETH?\nStep 1: ETH payment to market custody.\nStep 2: buy inscription referencing the payment.',
     // studio
     tranches: 'My Tranches (UTXO Lots)', deposits: 'Deposits',
@@ -128,9 +125,8 @@ const I18N = {
     transfer: 'Transfer (Fungible)', transferTranche: 'Transfer Tranche', deposit: 'Wrap / Deposit to Custody (wQDCY)',
     to: 'Recipient', depId: 'Deposit ID', custody: 'Custody Address', send: 'Send Inscription',
     unlocked: 'Available', selectTranche: 'Select Tranche', reserveUnavailable: 'Reserve unavailable right now.',
-    bridgeStandbyBadge: 'DEPLOYED · CLOSED', bridgeOpenBadge: 'ACTIVE',
-    bridgeClosed: 'wQDCY ERC-20 contract is deployed on mainnet; wrapping & liquidity remain closed until launch. Native transfers, splits and merges are unaffected.',
-    demoSent: 'Demo mode: inscription NOT sent. Payload:\n',
+    bridgeStandbyBadge: 'NOT CONFIGURED · CLOSED', bridgeOpenBadge: 'ACTIVE',
+    bridgeClosed: 'No V2 wrapper contract is configured yet; wrapping & liquidity remain closed. Native transfers, splits and merges are unaffected.',
     sentTx: 'Transaction sent: ',
     rKey_tick: 'Token', rKey_custody: 'Custody Address', rKey_custodyBalance: 'Custody Fungible',
     rKey_custodyTrancheTotal: 'Custody Tranches', rKey_custodyTotal: 'Total Custody Backing',
@@ -194,17 +190,15 @@ const I18N = {
     buyConfirmBtn: 'Confirm & Execute Step 1/2',
     buyCancelBtn: 'Cancel',
     buyExecuting: 'Executing settlement…',
-    buyDemoNote: 'Demo mode: previews 2-step optical settlement without broadcasting on-chain.',
   },
   zh: {
     brandSub: '量子衰减铭文终端',
     tabOverview: '总控终端', tabMine: '挖矿', tabMarket: '内置市场', tabStudio: '资产工作室',
     connect: '连接钱包',
-    footerNote: 'QDCY 是纯铭文代币：基础资产无 ERC-20 合约，余额由可复验索引器记账；wQDCY 为独立预留的 ERC-20 包装合约。',
-    demoBanner: '',
+    footerNote: 'QDCY 是纯铭文代币：基础资产无 ERC-20 合约，余额由可复验索引器记账；V2 包装合约尚未配置。',
     preGenesis: '创世待部署 — 开发者0预留，100%靠挖矿获得，无预挖。',
     apiDown: '索引器 API 无法连接，实时统计、市场与余额加载失败。请点击重试。',
-    retry: '重试', tryDemo: '', loading: '加载中…', noData: '暂无数据。', copy: '复制', copied: '已复制',
+    retry: '重试', loading: '加载中…', noData: '暂无数据。', copy: '复制', copied: '已复制',
     live: '铸造中', preGenesisTag: '待创世部署', exhaustedShort: '铸造完成',
     startMiningCta: '立即挖矿', auditLedgerCta: '校验账本',
     nextDecayIn: '本小时衰减倒计时', fomoBurnRate: 'FOMO 燃速',
@@ -243,7 +237,7 @@ const I18N = {
     m4Title: '04 · 拆分 / 合并 / 转让', m4Desc: '10 万一张标准票据，可拆任意小额、多张合并或点对点自由转让。',
     m5Title: '05 · 市场后开', m5Desc: '铸造期间仅开放转账与拆合，100% 完成后自动解锁内置市场，防开局炒作。',
     m6Title: '06 · 可复验账本', m6Desc: '索引器状态根 + 区块回放重建，任何人均可独立核验任意地址余额。',
-    m7Title: '07 · 包装预留 (wQDCY)', m7Desc: '主网 wQDCY 合约已部署完成，目前暂关闭，后续可开启 ERC20 与流动性。',
+    m7Title: '07 · 包装合约待定 (wQDCY)', m7Desc: 'V2 包装合约尚未配置，包装与流动性暂关闭。',
     openStudio: '资产工作室 →', openAudit: '账本验真 →', openMarket: '市场状态 →',
     // audit drawer
     auditEyebrow: '可复验账本 · VERIFIABLE LEDGER', auditTitle: '状态根与余额独立验真',
@@ -280,7 +274,6 @@ const I18N = {
     mineLogTitle: '矿机实时日志流',
     mineLogClear: '清空',
     mineQuickMax: '最大额度',
-    mineDemoHint: '演示模式下点击「开始挖矿」，即可实时预览 128 格逐格捕获与示波器破峰动效。',
     // market
     floor: '地板总价', floorPer100k: '地板单价 / 10万',
     volume: '累计成交额', listed: '在售挂单', sales: '成交笔数', listings: '挂单簿（按 10 万单价从低到高）',
@@ -292,7 +285,6 @@ const I18N = {
     marketClosed: '铸造完成前市场保持锁定；转账、拆分和合并当前可用，剩余额度归零后自动开放交易。',
     marketLockedTitle: '铸造期锁定 · 市场后开防开局炒作',
     marketLockedDesc: '铸造期间仅开放点对点转账、任意拆分与合并；当剩余可挖额度归零（100% 铸完或衰减结束）时，内置订单簿市场自动解锁。',
-    demoToggleLock: '预览锁定态', demoToggleOpen: '预览开市态',
     buyConfirm: '确认以 {price} ETH 购买 {amt} QDCY？\n第 1 步：向市场托管地址支付 ETH。\n第 2 步：发送引用该付款哈希的 buy 铭文。',
     // studio
     tranches: '我的铭文票据 (Tranches)', deposits: '跨链包装记录',
@@ -302,9 +294,8 @@ const I18N = {
     transfer: '同质余额转账', transferTranche: '单张票据转让', deposit: '包装预留 · 存入托管 (wQDCY)',
     to: '接收地址', depId: '存款编号 (dep)', custody: '托管地址', send: '发送铭文',
     unlocked: '可用', selectTranche: '选择票据', reserveUnavailable: '储备数据暂不可用。',
-    bridgeStandbyBadge: '已部署 · 暂关闭', bridgeOpenBadge: '已开启',
-    bridgeClosed: 'wQDCY 主网 ERC-20 合约已部署预留，当前先关闭包装与流动性入口；基础资产转账、拆分与合并完全不受影响。',
-    demoSent: '演示模式：铭文未真正发送。载荷内容：\n',
+    bridgeStandbyBadge: '未配置 · 暂关闭', bridgeOpenBadge: '已开启',
+    bridgeClosed: 'V2 包装合约尚未配置，包装与流动性入口暂关闭；基础资产转账、拆分与合并完全不受影响。',
     sentTx: '交易已广播：',
     rKey_tick: '标的代币', rKey_custody: '托管地址', rKey_custodyBalance: '托管同质余额',
     rKey_custodyTrancheTotal: '托管票据总额', rKey_custodyTotal: '托管总储备',
@@ -368,17 +359,15 @@ const I18N = {
     buyConfirmBtn: '确认并启动双步交割',
     buyCancelBtn: '取消',
     buyExecuting: '交割执行中…',
-    buyDemoNote: '演示模式：预览双步光学交割流程，不会发送真实链上交易。',
   },
   ja: {
     brandSub: '量子減衰インスクリプション・ターミナル',
     tabOverview: 'ターミナル', tabMine: 'マイニング', tabMarket: 'マーケット', tabStudio: 'スタジオ',
     connect: 'ウォレット接続',
-    footerNote: 'QDCYはインスクリプション・トークンです。基礎資産にERC-20コントラクトはなく、残高は検証可能なインデクサーが記録します。wQDCYは別のERC-20です。',
-    demoBanner: '',
+    footerNote: 'QDCYはインスクリプション・トークンです。基礎資産にERC-20コントラクトはなく、残高は検証可能なインデクサーが記録します。V2ラッパーコントラクトは未設定です。',
     preGenesis: 'ジェネシス前 — 開発者リザーブ0%。100%マイニング、プレマインなし。',
     apiDown: 'インデクサーAPIに接続できません。統計、マーケット、残高を読み込めません。再試行してください。',
-    retry: '再試行', tryDemo: '', loading: '読み込み中…', noData: 'データはまだありません。', copy: 'コピー', copied: 'コピー済み',
+    retry: '再試行', loading: '読み込み中…', noData: 'データはまだありません。', copy: 'コピー', copied: 'コピー済み',
     live: '稼働中', preGenesisTag: 'ジェネシス前', exhaustedShort: '完了',
     startMiningCta: 'マイニング開始', auditLedgerCta: '台帳を検証',
     nextDecayIn: '次の時間減衰まで', fomoBurnRate: 'FOMOバーン率',
@@ -414,7 +403,7 @@ const I18N = {
     m4Title: '04 · 分割 / 統合 / 送金', m4Desc: '標準ロットは10万。任意の額に分割、トランシェ統合、いつでも送金できます。',
     m5Title: '05 · 発行後マーケット', m5Desc: '発行中は送金可能。内蔵オーダーブックは100%到達時に解錠され、初期の転売を抑えます。',
     m6Title: '06 · 検証可能な台帳', m6Desc: '決定的な状態ルートと再生可能なインデクサーにより、誰でも残高を監査できます。',
-    m7Title: '07 · wQDCYリザーブ準備完了', m7Desc: 'メインネットのwQDCY ERC-20はデプロイ済み。ブリッジとDEX流動性は当面閉じています。',
+    m7Title: '07 · wQDCYラッパー未設定', m7Desc: 'V2ラッパーコントラクトは未設定です。ブリッジとDEX流動性は閉じています。',
     openStudio: 'スタジオを開く →', openAudit: '台帳を監査 →', openMarket: 'マーケットを見る →',
     auditEyebrow: '検証可能な台帳', auditTitle: '状態ルートと残高証明',
     auditStateTitle: 'インデクサー同期状態', stateRoot: '状態ルート',
@@ -449,7 +438,6 @@ const I18N = {
     mineLogTitle: 'ワーカーイベント',
     mineLogClear: 'クリア',
     mineQuickMax: '最大',
-    mineDemoHint: '',
     floor: 'フロア（合計）', floorPer100k: 'フロア / 10万QDCY',
     volume: '取引高', listed: '有効な出品', sales: '成約数', listings: 'オーダーブック（単価の安い順）',
     listTitle: 'QDCYを出品', listAmt: '出品数量', useTranche: 'トランシェ全体', useAmount: '同質残高の数量',
@@ -460,7 +448,6 @@ const I18N = {
     marketClosed: '残りの発行可能割当が0になるとマーケットが自動で解錠されます。',
     marketLockedTitle: '発行中は内蔵マーケットをロック',
     marketLockedDesc: '発行中は送金、分割、統合が使えます。残り割当が0になると内蔵オーダーブックが自動で解錠され、初期の転売を抑えます。',
-    demoToggleLock: '', demoToggleOpen: '',
     buyConfirm: '{amt} QDCYを{price} ETHで購入しますか？\n手順1：マーケット保管先へETHを支払います。\n手順2：その支払いを参照する購入インスクリプションを送ります。',
     tranches: '自分のトランシェ（UTXOロット）', deposits: '入金',
     reserve: 'ラッパーリザーブ', fungible: '同質', trancheBal: 'トランシェ内', total: '合計',
@@ -469,9 +456,8 @@ const I18N = {
     transfer: '送金（同質）', transferTranche: 'トランシェ送金', deposit: 'ラップ / 保管先へ入金 (wQDCY)',
     to: '受取人', depId: '入金ID', custody: '保管アドレス', send: 'インスクリプション送信',
     unlocked: '利用可能', selectTranche: 'トランシェを選択', reserveUnavailable: 'リザーブは現在利用できません。',
-    bridgeStandbyBadge: 'デプロイ済み · 閉鎖中', bridgeOpenBadge: '稼働中',
-    bridgeClosed: 'wQDCY ERC-20はメインネットにデプロイ済みです。ラップと流動性は開始まで閉じています。通常の送金、分割、統合には影響しません。',
-    demoSent: '',
+    bridgeStandbyBadge: '未設定 · 閉鎖中', bridgeOpenBadge: '稼働中',
+    bridgeClosed: 'V2ラッパーコントラクトは未設定です。ラップと流動性は閉じています。通常の送金、分割、統合には影響しません。',
     sentTx: '取引を送信しました：',
     rKey_tick: 'トークン', rKey_custody: '保管アドレス', rKey_custodyBalance: '保管同質残高',
     rKey_custodyTrancheTotal: '保管トランシェ', rKey_custodyTotal: '保管裏付け合計',
@@ -535,17 +521,15 @@ const I18N = {
     buyConfirmBtn: '確認して手順1/2を実行',
     buyCancelBtn: 'キャンセル',
     buyExecuting: '清算を実行中…',
-    buyDemoNote: '',
   },
   ko: {
     brandSub: '양자 감쇠 인스크립션 터미널',
     tabOverview: '터미널', tabMine: '채굴', tabMarket: '마켓', tabStudio: '스튜디오',
     connect: '지갑 연결',
-    footerNote: 'QDCY는 인스크립션 토큰입니다. 기초 자산에는 ERC-20 컨트랙트가 없으며 잔액은 검증 가능한 인덱서가 기록합니다. wQDCY는 별도의 ERC-20입니다.',
-    demoBanner: '',
+    footerNote: 'QDCY는 인스크립션 토큰입니다. 기초 자산에는 ERC-20 컨트랙트가 없으며 잔액은 검증 가능한 인덱서가 기록합니다. V2 래퍼 컨트랙트는 아직 설정되지 않았습니다.',
     preGenesis: '제네시스 전 — 개발자 보유분 0%. 100% 채굴, 사전 채굴 없음.',
     apiDown: '인덱서 API에 연결할 수 없습니다. 통계, 마켓, 잔액을 불러올 수 없습니다. 다시 시도하세요.',
-    retry: '다시 시도', tryDemo: '', loading: '불러오는 중…', noData: '아직 데이터가 없습니다.', copy: '복사', copied: '복사됨',
+    retry: '다시 시도', loading: '불러오는 중…', noData: '아직 데이터가 없습니다.', copy: '복사', copied: '복사됨',
     live: '진행 중', preGenesisTag: '제네시스 전', exhaustedShort: '완료',
     startMiningCta: '채굴 시작', auditLedgerCta: '원장 검증',
     nextDecayIn: '다음 시간 감쇠까지', fomoBurnRate: 'FOMO 소각률',
@@ -581,7 +565,7 @@ const I18N = {
     m4Title: '04 · 분할 / 병합 / 전송', m4Desc: '표준 로트는 10만입니다. 임의 금액으로 분할하고, 트랜치를 병합하고, 언제든 전송할 수 있습니다.',
     m5Title: '05 · 발행 후 마켓', m5Desc: '발행 중에는 전송이 가능하고, 내장 오더북은 100% 도달 시 열려 초기 되팔기를 억제합니다.',
     m6Title: '06 · 검증 가능한 원장', m6Desc: '결정적 상태 루트와 재생 가능한 인덱서로 누구나 잔액을 감사할 수 있습니다.',
-    m7Title: '07 · wQDCY 준비금 준비 완료', m7Desc: '메인넷 wQDCY ERC-20이 배포됐습니다. 브리지와 DEX 유동성은 당분간 닫혀 있습니다.',
+    m7Title: '07 · wQDCY 래퍼 미설정', m7Desc: 'V2 래퍼 컨트랙트는 아직 설정되지 않았습니다. 브리지와 DEX 유동성은 닫혀 있습니다.',
     openStudio: '스튜디오 열기 →', openAudit: '원장 감사 →', openMarket: '마켓 보기 →',
     auditEyebrow: '검증 가능한 원장', auditTitle: '상태 루트와 잔액 증명',
     auditStateTitle: '인덱서 동기화 상태', stateRoot: '상태 루트',
@@ -616,7 +600,6 @@ const I18N = {
     mineLogTitle: '워커 이벤트',
     mineLogClear: '지우기',
     mineQuickMax: '최대',
-    mineDemoHint: '',
     floor: '바닥가(합계)', floorPer100k: '바닥가 / 10만 QDCY',
     volume: '거래량', listed: '활성 매물', sales: '거래 수', listings: '오더북(단가 낮은 순)',
     listTitle: 'QDCY 판매 등록', listAmt: '등록 수량', useTranche: '트랜치 전체', useAmount: '동질 잔액 수량',
@@ -627,7 +610,6 @@ const I18N = {
     marketClosed: '남은 발행 가능 할당량이 0이 되면 마켓이 자동으로 열립니다.',
     marketLockedTitle: '발행 중 내장 마켓 잠금',
     marketLockedDesc: '발행 중에는 전송, 분할, 병합을 사용할 수 있습니다. 남은 할당량이 0이 되면 내장 오더북이 자동으로 열려 초기 되팔기를 억제합니다.',
-    demoToggleLock: '', demoToggleOpen: '',
     buyConfirm: '{amt} QDCY를 {price} ETH에 구매할까요?\n1단계: 마켓 보관 주소로 ETH를 결제합니다.\n2단계: 그 결제를 참조하는 구매 인스크립션을 보냅니다.',
     tranches: '내 트랜치(UTXO 로트)', deposits: '입금',
     reserve: '래퍼 준비금', fungible: '동질', trancheBal: '트랜치 내', total: '합계',
@@ -636,9 +618,8 @@ const I18N = {
     transfer: '전송(동질)', transferTranche: '트랜치 전송', deposit: '랩 / 보관 주소로 입금 (wQDCY)',
     to: '수령인', depId: '입금 ID', custody: '보관 주소', send: '인스크립션 전송',
     unlocked: '사용 가능', selectTranche: '트랜치 선택', reserveUnavailable: '준비금을 지금 사용할 수 없습니다.',
-    bridgeStandbyBadge: '배포됨 · 닫힘', bridgeOpenBadge: '활성',
-    bridgeClosed: 'wQDCY ERC-20은 메인넷에 배포됐습니다. 랩과 유동성은 시작 전까지 닫혀 있습니다. 일반 전송, 분할, 병합에는 영향이 없습니다.',
-    demoSent: '',
+    bridgeStandbyBadge: '미설정 · 닫힘', bridgeOpenBadge: '활성',
+    bridgeClosed: 'V2 래퍼 컨트랙트는 아직 설정되지 않았습니다. 랩과 유동성은 닫혀 있습니다. 일반 전송, 분할, 병합에는 영향이 없습니다.',
     sentTx: '거래를 전송했습니다: ',
     rKey_tick: '토큰', rKey_custody: '보관 주소', rKey_custodyBalance: '보관 동질 잔액',
     rKey_custodyTrancheTotal: '보관 트랜치', rKey_custodyTotal: '보관 담보 합계',
@@ -702,7 +683,6 @@ const I18N = {
     buyConfirmBtn: '확인하고 1/2단계 실행',
     buyCancelBtn: '취소',
     buyExecuting: '청산 실행 중…',
-    buyDemoNote: '',
   },
 };
 
@@ -719,9 +699,7 @@ const t = (k, vars) => {
 const state = {
   tab: 'overview',
   chartMode: 'supply',
-  demo: false,
-  demoMarketLocked: false,
-  fxEnabled: localStorage.getItem('qdecay-fx') !== '0',
+  fxEnabled: true, // animations on by default; no FX toggle
   simFomo: null, // null = follow live protocol FOMO; number (1.0..10.0) = interactive user simulation
   config: null, overview: null, holders: [], totalHolders: null,
   apiError: null,
@@ -734,28 +712,26 @@ const state = {
   marketFilter: 'all',
   marketSweep: 0,
   buyModal: null, // { listing, step: 0|1|2, busy: false, payHash: null, error: null }
-  slicerTotal: 100000,
+  slicerTotal: 50000,
   slicerCount: 2,
   slicerRatio: 50,
   slicerAmts: '50000, 50000',
   auditResult: null, auditLoading: false, auditError: null, auditQuery: '', auditVerifiedFlash: false,
 };
 
-const DEMO_ACCOUNT = '0x1111111111111111111111111111111111111111';
 const genesisDeployed = () =>
-  state.demo || state.config?.genesisDeployed === true || (state.overview?.tokens?.length > 0);
+  state.config?.genesisDeployed === true || (state.overview?.tokens?.length > 0);
 const token = () => state.overview?.tokens?.find((x) => x.tick === TICK) || state.overview?.tokens?.[0] || null;
 const wrapperAddress = () => state.config?.wrapperAddress || CFG.wrapperAddress;
 const marketCustody = () => state.config?.marketCustody || null;
 const marketOpen = () => {
-  if (state.demo) return !state.demoMarketLocked;
   return state.config?.marketOpen === true ||
     state.marketStats?.marketOpen === true ||
     token()?.marketOpen === true ||
     token()?.remaining === '0';
 };
 const custodyAddress = () => state.config?.custodyAddress || null;
-const bridgeOpen = () => !state.demo && state.config?.bridgeOpen === true;
+const bridgeOpen = () => state.config?.bridgeOpen === true;
 const explorer = () => (CFG.explorerBase || 'https://etherscan.io').replace(/\/$/, '');
 
 /* ---------------- utils ---------------- */
@@ -833,7 +809,12 @@ function baseFomoMultiplier(tk) {
   const alpha = Number(tk.fomoAlpha);
   const rate = Number(tk.rollingRateLotsPerHour) || 0;
   if (Number.isFinite(alpha) && alpha > 0) {
-    const raw = alpha >= 1 ? alpha : 1 + alpha * Math.max(1, rate / 100);
+    // alpha is extra quota burned per token minted (tier cap 0.8), so the
+    // hourly burn is BASE_HOURLY_DECAY + alpha * rate * lotSize and the
+    // multiplier is that total over the base decay. E.g. alpha 0.8 at
+    // 844 lots/h: 21M + 0.8*844*100k = 88.52M/h = 4.2x, not 8.0x.
+    const lotSize = Number(tk.lim) || 50000;
+    const raw = 1 + (alpha * rate * lotSize) / BASE_HOURLY_DECAY;
     return clamp(raw, 1, 10);
   }
   return clamp(1 + rate / 180, 1, 10);
@@ -1532,96 +1513,6 @@ function syncOpticalTargets(tk) {
   optical.target.mining = Boolean(state.miner?.active);
 }
 
-/* ---------------- Demo Data (Corrected to real 21B supply & 21M/hr decay) ---------------- */
-function demoData() {
-  const now = Math.floor(Date.now() / 1000);
-  const sellers = [
-    '0x8ba1f109551bd432803012645ac136ddd64dba72',
-    '0xde0b295669a9fd93d5f28d9ec85e40f4cb697bae',
-    '0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed',
-    '0xdbf03b407c01e7cd3cbe72d353a938bdc120c042',
-  ];
-  const listings = [100000, 100000, 250000, 500000, 100000, 1000000, 75000, 300000].map((amt, i) => {
-    const per100k = [0.42, 0.45, 0.44, 0.47, 0.51, 0.49, 0.55, 0.52][i];
-    return {
-      id: 'lst_demo_' + (i + 1), tick: TICK, seller: i === 1 ? DEMO_ACCOUNT : sellers[i % 4],
-      custody: '0x2222222222222222222222222222222222222222', amt: String(amt),
-      tranche: i % 3 === 0 ? 'tr_' + 'ab'.repeat(32) : null,
-      priceWei: ethToWei(String((per100k * amt) / 100000)), status: 'active',
-      createdBlock: 23450000 - i * 137, expiresBlock: 23500000, buyer: null, paymentTx: null,
-    };
-  });
-  const tranches = [100000, 100000, 50000, 250000].map((amt, i) => ({
-    id: 'tr_' + (i + 10).toString(16).repeat(32), owner: DEMO_ACCOUNT, amt: String(amt),
-    lockedByDeposit: i === 3 ? 'dep_demo_1' : null, lockedByListing: i === 1 ? 'lst_demo_2' : null,
-  }));
-  return {
-    config: {
-      chainId: 1, tick: TICK,
-      wrapperAddress: CFG.wrapperAddress || '0xde667d41e83b395a29c305260abd28b7cd42db6d',
-      marketCustody: '0x2222222222222222222222222222222222222222',
-      custodyAddress: '0x3333333333333333333333333333333333333333',
-      genesisDeployed: true, bridgeOpen: false, marketOpen: true, marketClosedReason: null,
-    },
-    overview: {
-      chainId: 1, tipBlock: 23451234, tipTimestamp: now,
-      stateRoot: '0x7a9f3e8c41b0d92e54f1c83a6d20b7e49c1a5f82d3e07b6a19c4e2f80a13c3e2',
-      tokens: [{
-        tick: TICK,
-        max: '21000000000',           // 21B total initial cap
-        lim: '100000',                // 100k per standard lot
-        minted: '412500000',          // 412.5M minted (1.96% of 21B)
-        decayed: '6428000000',        // 6.428B decayed/burned (30.61% of 21B)
-        timeDecayed: '3780000000',    // 3.78B time decay
-        activityDecayed: '2148000000',// 2.148B FOMO extra decay
-        epochBurned: '500000000',     // 500M epoch burn
-        remaining: '14159500000',     // 14.1595B remaining
-        effectiveFinalSupplyEstimate: '940000000', // 940M (inside 600M-1.2B target band)
-        progressPct: 1.96,
-        ppm: 136240, rollingRateLotsPerHour: 412, fomoAlpha: 3.4, currentEpochBurnBps: 340,
-        subs: 128, holderCount: 1284, drift: 32, delay: 5, maxMintAmount: '100000', exhausted: false,
-      }],
-    },
-    holders: sellers.concat([DEMO_ACCOUNT]).map((address, i) => ({
-      rank: i + 1, address, balance: String(42000000 - i * 7300000),
-    })),
-    totalHolders: 1284,
-    addressData: {
-      address: DEMO_ACCOUNT, balances: { [TICK]: '125000' }, trancheBalances: { [TICK]: '500000' },
-      totalBalances: { [TICK]: '625000' }, tranches: { [TICK]: tranches },
-      deposits: [{
-        dep: 'dep_demo_1', tick: TICK, from: DEMO_ACCOUNT,
-        custody: '0x3333333333333333333333333333333333333333', amt: '250000',
-        tranche: tranches[3].id, status: 'locked', blockNumber: 23449800, txHash: '0x' + 'cd'.repeat(32),
-      }],
-    },
-    marketStats: {
-      tick: TICK, marketOpen: true, marketClosedReason: null,
-      floorPriceWei: ethToWei('0.4125'), floorPer100000Wei: ethToWei('0.42'),
-      volumeWei: ethToWei('128.4'), listed: listings.length, sales: 342,
-    },
-    listings,
-    activity: [
-      { type: 'sale', listingId: 'lst_demo_90', seller: sellers[0], buyer: sellers[1], amt: '100000', priceWei: ethToWei('0.41'), blockNumber: 23451190, txHash: '0x' + 'ef'.repeat(32) },
-      { type: 'listed', listingId: 'lst_demo_8', seller: sellers[3], buyer: null, amt: '300000', priceWei: ethToWei('1.56'), blockNumber: 23451102, txHash: '0x' + '12'.repeat(32) },
-      { type: 'cancelled', listingId: 'lst_demo_77', seller: sellers[2], buyer: null, amt: '100000', priceWei: ethToWei('0.6'), blockNumber: 23450980, txHash: '0x' + '34'.repeat(32) },
-    ],
-    reserve: {
-      tick: TICK, custody: '0x3333333333333333333333333333333333333333',
-      custodyBalance: '12500000', custodyTrancheTotal: '3000000', custodyTotal: '15500000',
-      wrappedSupply: '15000000', fullyBacked: true, surplus: '500000', source: 'onchain', official: true,
-    },
-  };
-}
-function applyDemo() {
-  const d = demoData();
-  state.config = d.config; state.overview = d.overview; state.holders = d.holders;
-  state.totalHolders = d.totalHolders; state.addressData = d.addressData;
-  state.marketStats = d.marketStats; state.listings = d.listings; state.activity = d.activity;
-  state.reserve = d.reserve; state.reserveError = null; state.apiError = null;
-  state.myListings = d.listings.filter((l) => l.seller === DEMO_ACCOUNT);
-}
-
 /* ---------------- API ---------------- */
 async function api(path) {
   const ctl = new AbortController();
@@ -1634,7 +1525,6 @@ async function api(path) {
   } finally { clearTimeout(timer); }
 }
 async function loadCore() {
-  if (state.demo) { applyDemo(); return; }
   try {
     state.config = await api('/api/config').catch(() => state.config);
     state.overview = await api('/api/overview');
@@ -1647,7 +1537,6 @@ async function loadCore() {
   } catch (e) { state.apiError = e.message || String(e); }
 }
 async function loadMarket() {
-  if (state.demo) return;
   const [stats, listings, activity] = await Promise.all([
     api(`/api/market/stats?tick=${TICK}`).catch(() => null),
     api(`/api/market/listings?tick=${TICK}&status=active&sort=price-asc`).catch(() => null),
@@ -1662,11 +1551,10 @@ async function loadMarket() {
   } else state.myListings = [];
 }
 async function loadAddress() {
-  if (state.demo || !state.account) return;
+  if (!state.account) return;
   state.addressData = await api(`/api/address/${state.account}`).catch(() => null);
 }
 async function loadReserve() {
-  if (state.demo) return;
   try { state.reserve = await api(`/api/reserve?tick=${TICK}`); state.reserveError = null; }
   catch (e) { state.reserve = null; state.reserveError = e.message || String(e); }
 }
@@ -1678,7 +1566,6 @@ async function providerRequest(method, params = []) {
   return eth().request({ method, params });
 }
 async function refreshWallet() {
-  if (state.demo) { state.account = DEMO_ACCOUNT; state.chainId = 1; state.ethBalanceWei = ethToWei('2.5'); return; }
   if (!eth()) return;
   const accounts = await providerRequest('eth_accounts').catch(() => []);
   state.account = accounts?.[0] || null;
@@ -1690,7 +1577,6 @@ async function refreshWallet() {
   }
 }
 async function connectWallet() {
-  if (state.demo) { toast(t('demoBanner')); return; }
   if (!eth()) { toast(t('noWallet'), true); return; }
   try {
     const accounts = await providerRequest('eth_requestAccounts');
@@ -1701,7 +1587,6 @@ async function connectWallet() {
   } catch (e) { toast(e.message || String(e), true); }
 }
 async function sendInscription(obj) {
-  if (state.demo) { toast(t('demoSent') + JSON.stringify(obj, null, 1)); return null; }
   if (!state.account) throw new Error(t('connectFirst'));
   const hash = await providerRequest('eth_sendTransaction', [{
     from: state.account, to: state.account, value: '0x0', data: inscriptionDataHex(obj),
@@ -1719,7 +1604,7 @@ async function waitReceipt(hash, timeoutMs = 600000) {
   throw new Error('timed out waiting for receipt: ' + hash);
 }
 const expectedChainId = () => Number(state.config?.chainId ?? state.overview?.chainId ?? CFG.chainId ?? 1);
-const chainMismatch = () => !state.demo && state.chainId !== null && state.chainId !== expectedChainId();
+const chainMismatch = () => state.chainId !== null && state.chainId !== expectedChainId();
 
 /* ---------------- Shared Render Helpers ---------------- */
 function statCard(value, label, sub = '') {
@@ -1755,8 +1640,7 @@ function renderBanner() {
   renderCountdownLock();
   const el = $('#banner');
   let html = '', cls = 'banner';
-  if (state.demo) html = `<span>${esc(t('demoBanner'))}</span>`;
-  else if (state.apiError) {
+  if (state.apiError) {
     cls += ' error';
     html = `<span>${esc(t('apiDown'))} <span class="mono">(${esc(state.apiError)})</span></span>
       <button class="btn btn-sm" id="bannerRetry" type="button">${esc(t('retry'))}</button>`;
@@ -1771,29 +1655,21 @@ function renderBanner() {
   el.className = html ? cls : 'banner hidden';
   el.innerHTML = html;
   $('#bannerRetry')?.addEventListener('click', async () => { await loadCore(); renderAll(); });
-  $('#bannerDemo')?.addEventListener('click', () => setDemo(true));
 
   const tip = state.overview?.tipBlock;
   $('#footerMeta').textContent =
-    `${state.demo ? 'demo' : 'api: ' + (API_BASE || location.origin)} · chain ${expectedChainId()}` +
+    `api: ${API_BASE || location.origin} · chain ${expectedChainId()}` +
     (tip != null && tip >= 0 ? ` · tip #${fmtInt(tip)}` : ' · pre-genesis');
 
   const auditLbl = $('#auditBtnLabel');
   if (auditLbl) {
     const root = state.overview?.stateRoot || state.config?.stateRoot;
-    auditLbl.textContent = root
-      ? `ROOT ${root.slice(0, 6)}…${root.slice(-4)}`
-      : (tip != null && tip >= 0 ? `TIP #${fmtInt(tip)}` : (lang === 'zh' ? '可复验账本' : 'LEDGER'));
+    auditLbl.textContent = st('verify') + (root ? ` · ${root.slice(0, 6)}…${root.slice(-4)}` : '');
   }
 
   const lockBadge = $('#marketLockBadge');
   if (lockBadge) lockBadge.classList.toggle('hidden', marketOpen());
 
-  const fxBtn = $('#fxToggle');
-  if (fxBtn) {
-    fxBtn.textContent = state.fxEnabled ? 'FX ●' : 'FX ○';
-    fxBtn.classList.toggle('on', state.fxEnabled);
-  }
 
 
   const cb = $('#connectBtn');
@@ -2083,6 +1959,39 @@ function renderBurnLedSegments(bps, mult) {
   }).join('');
 }
 
+
+/* Burn tier from rolling mint rate: each doubling past 200 lots/h doubles burn. */
+function burnTier(rate) {
+  const r = Number(rate) || 0;
+  if (r >= 800) return 8;
+  if (r >= 400) return 4;
+  if (r >= 200) return 2;
+  return 1;
+}
+const REVIEW_TEXT = {
+  en: { what:'What is QDCY?', body:'QDCY is an inscription token with no ERC-20 contract for the base asset. Unminted quota decays 21M per hour; the faster the network mines, the more quota burns (2x / 4x / 8x). Final supply is simply whatever gets mined. 0% reserve, no premine.',
+    honesty:'Honesty note: the proof is a classical simulation of quantum interference, not real quantum hardware.',
+    trust:'Balances live in the indexer, so verification matters: anyone can replay the chain data and check the state root. The future built-in market is custodial.',
+    verify:'Verify Ledger', rate:'Mining rate', burn:'Burn tier', remaining:'Remaining', nextDecay:'Next decay', holders:'Holders', minted:'Minted', decayed:'Decayed',
+    browserNote:'Browser mining targets roughly 1-4 minutes per 50k lot (32 sub-proofs). For serious mining use the GPU CLI miner from the GitHub repo.' },
+  zh: { what:'QDCY 是什么？', body:'QDCY 是铭文代币，基础资产没有 ERC-20 合约。未挖额度每小时衰减 2100 万；全网挖得越快，烧掉的额度越多（2倍 / 4倍 / 8倍）。最终供应就是实际挖出的量。0% 预留，无预挖。',
+    honesty:'说明：证明是量子干涉的经典模拟，不是真量子硬件。',
+    trust:'余额记在索引器里，所以可验证性是命门：任何人都能重放链上数据核对状态根。未来的内置市场是托管式的。',
+    verify:'校验账本', rate:'挖矿速率', burn:'燃烧倍率', remaining:'剩余可挖', nextDecay:'下次衰减', holders:'持有者', minted:'已挖', decayed:'已衰减',
+    browserNote:'浏览器挖矿目标约1-4分钟挖一张5万（32个子证明）。认真挖请用 GitHub 仓库里的 GPU CLI 矿工。' },
+  ja: { what:'QDCYとは？', body:'QDCYは基礎資産にERC-20コントラクトを持たないインスクリプション・トークンです。未発行枠は毎時2100万ずつ減衰し、ネットワーク全体の採掘が速いほど多く燃えます（2倍 / 4倍 / 8倍）。最終供給量は実際に採掘された量です。リザーブ0%、プレマインなし。',
+    honesty:'注記：証明は量子干渉の古典シミュレーションであり、本物の量子ハードウェアではありません。',
+    trust:'残高はインデクサーに記録されるため検証可能性が重要です。誰でもチェーンデータを再生してステートルートを確認できます。将来の内蔵市場はカストディ型です。',
+    verify:'台帳を検証', rate:'採掘率', burn:'バーン倍率', remaining:'残り', nextDecay:'次の減衰', holders:'保有者', minted:'発行済み', decayed:'減衰済み',
+    browserNote:'ブラウザ採掘は体験用で遅い場合があります。本格的にはGitHubのGPU CLIマイナーをご利用ください。' },
+  ko: { what:'QDCY란?', body:'QDCY는 기초 자산에 ERC-20 컨트랙트가 없는 인스크립션 토큰입니다. 미발행 쿼터는 시간당 2100만씩 감쇠하며, 네트워크 채굴이 빠를수록 더 많이 소각됩니다(2배 / 4배 / 8배). 최종 공급량은 실제로 채굴된 양입니다. 리저브 0%, 프리마인 없음.',
+    honesty:'참고: 증명은 양자 간섭의 고전적 시뮬레이션이며 실제 양자 하드웨어가 아닙니다.',
+    trust:'잔액은 인덱서에 기록되므로 검증 가능성이 핵심입니다. 누구나 체인 데이터를 재생해 상태 루트를 확인할 수 있습니다. 향후 내장 시장은 수탁형입니다.',
+    verify:'원장 검증', rate:'채굴 속도', burn:'소각 배율', remaining:'남은 양', nextDecay:'다음 감쇠', holders:'보유자', minted:'채굴됨', decayed:'감쇠됨',
+    browserNote:'브라우저 채굴은 체험용이며 느릴 수 있습니다. 본격적인 채굴은 GitHub의 GPU CLI 마이너를 사용하세요.' },
+};
+const st = (k) => (REVIEW_TEXT[lang] || REVIEW_TEXT.en)[k] || REVIEW_TEXT.en[k] || k;
+
 function renderOverview() {
   const el = $('#panel-overview');
   const tk = token();
@@ -2103,8 +2012,8 @@ function renderOverview() {
   // Sync 60fps wafer laser targets immediately
   syncOpticalTargets(tk);
 
-  // Build 128 sub-proofs preview matrix (uses real found count if mining, else subtle animated occupancy)
-  const subsTotal = Number(tk?.subs || 128);
+  // Build 32 sub-proofs preview matrix (uses real found count if mining, else subtle animated occupancy)
+  const subsTotal = Number(tk?.subs || 32);
   const litCount = state.miner?.found?.size || (isLive ? Math.round((mintedPct * 12) + 38) : 0);
   const cellsHtml = Array.from({ length: 128 }, (_, idx) => {
     if (idx < litCount) return `<i class="m-cell lit"></i>`;
@@ -2142,17 +2051,37 @@ function renderOverview() {
     </div>`;
   }).join('');
 
-  const driftVal = Number(tk?.drift ?? 32);
+  const driftVal = Number(tk?.drift ?? 64);
   const delayVal = Number(tk?.delay ?? 5);
   const totalSpan = Math.max(1, driftVal + delayVal);
   const delayPct = clamp((delayVal / totalSpan) * 100, 8, 35);
   const safePct = 100 - delayPct;
   const burnBps = Number(tk?.currentEpochBurnBps ?? 0);
   const tipBlk = state.overview?.tipBlock;
-  el.innerHTML = `
+  const rate = Number(tk?.rollingRateLotsPerHour) || 0;
+  const tier = burnTier(rate);
+  const explainerHtml = `
+  <div class="key-stats" role="region" aria-label="Key stats">
+    <div><span>${esc(st('remaining'))}</span><b>${tk ? fmtCompact(tk.remaining) : '—'}</b></div>
+    <div><span>${esc(st('rate'))}</span><b>${fmtInt(rate)} ${esc(t('lotsPerHour'))}</b></div>
+    <div><span>${esc(st('burn'))}</span><b class="${tier > 1 ? 'decay' : 'mint'}">${tier}×</b></div>
+    <div><span>${esc(st('nextDecay'))}</span><b>${formatHourCountdown()}</b></div>
+  </div>
+  <section class="card explainer-card">
+    <h2>${esc(st('what'))}</h2>
+    <p>${esc(st('body'))}</p>
+    <p class="muted">${esc(st('honesty'))}</p>
+    <div class="simple-actions">
+      <button class="btn btn-gold" id="explainerMineBtn" type="button">${BOLT_SVG} ${esc(t('startMiningCta'))}</button>
+      <button class="btn btn-outline-mint verify-cta" id="explainerAuditBtn" type="button">${esc(st('verify'))}</button>
+    </div>
+    <p class="muted">${esc(st('trust'))}</p>
+    ${state.overview?.stateRoot ? `<p class="mono muted">State root: ${esc(shortAddr(state.overview.stateRoot))} · tip #${fmtInt(state.overview.tipBlock)}</p>` : ''}
+  </section>`;
+  el.innerHTML = `${explainerHtml}
   <!-- TIER 1: DIRECTION C 3-COLUMN OPTICAL LITHOGRAPHY COCKPIT -->
   <div class="bench-cockpit">
-    <!-- LEFT COLUMN: TELEMETRY + 128 SUB-PROOFS MATRIX -->
+    <!-- LEFT COLUMN: TELEMETRY + 32 SUB-PROOFS MATRIX -->
     <div class="bench-col">
       <div class="card">
         <div class="hero-title-row">
@@ -2198,9 +2127,9 @@ function renderOverview() {
             <div class="eyebrow">14-QUBIT INTERFERENCE</div>
             <h3>${esc(t('subMatrixTitle'))}</h3>
           </div>
-          <span class="pill pill-live">${tk?.ppm != null ? fmtInt(tk.ppm) + ' ppm' : '128 SUBS'}</span>
+          <span class="pill pill-live">${tk?.ppm != null ? fmtInt(tk.ppm) + ' ppm' : '32 SUBS'}</span>
         </div>
-        <div class="matrix-128" aria-label="128 sub-proofs matrix">${cellsHtml}</div>
+        <div class="matrix-128" aria-label="32 sub-proofs matrix">${cellsHtml}</div>
         <div class="hero-meta-row" style="justify-content:space-between;margin-top:.65rem">
           <span>${esc(t('rtx4070Est'))}: <strong class="gold">${esc(eta.text)}</strong> (${esc(etaNetLabel)})</span>
           <span>${fmtInt(subsTotal)} subs/lot</span>
@@ -2234,7 +2163,7 @@ function renderOverview() {
           </div>
           <div class="hud-readout">
             <span>${esc(t('holders'))} / ${esc(t('perMint'))}</span>
-            <b>${isLive ? fmtInt(tk.holderCount ?? state.totalHolders) : '—'} · 100k</b>
+            <b>${isLive ? fmtInt(tk.holderCount ?? state.totalHolders) : '—'} · 50k</b>
           </div>
         </div>
       </div>
@@ -2321,7 +2250,7 @@ function renderOverview() {
       <div class="bus-node clickable" data-jump="studio">
         <div class="bus-node-top">
           <span class="bus-mod-id"><i class="bus-led cyan"></i>MOD-04</span>
-          <span class="pill pill-live">100k / lot</span>
+          <span class="pill pill-live">50k / lot</span>
         </div>
         <div class="bus-node-title">${esc(t('m4Title'))}</div>
         <div class="bus-node-val">2.5D SLICER</div>
@@ -2371,7 +2300,7 @@ function renderOverview() {
           <span class="pill ${bridgeOpen() ? 'pill-live' : 'pill-locked'}">${esc(bridgeOpen() ? t('bridgeOpenBadge') : t('bridgeStandbyBadge'))}</span>
         </div>
         <div class="bus-node-title">${esc(t('m7Title'))}</div>
-        <div class="bus-node-val" style="font-size:.86rem">${addrLink(wrapperAddress())}</div>
+        <div class="bus-node-val" style="font-size:.86rem">${wrapperAddress() ? addrLink(wrapperAddress()) : '—'}</div>
         <div class="bus-node-spec">${esc(t('m7Desc'))}</div>
       </div>
     </div>
@@ -2466,7 +2395,7 @@ function renderOverview() {
             <div class="quota-spec-row">
               <div class="quota-mini">
                 <span>${esc(t('maxMintNow'))}</span>
-                <b>${fmtInt(tk?.maxMintAmount ?? 100000)} ${esc(TICK)}</b>
+                <b>${fmtInt(tk?.maxMintAmount ?? 50000)} ${esc(TICK)}</b>
               </div>
               <div class="quota-mini">
                 <span>${esc(t('subProofs'))}</span>
@@ -2559,6 +2488,8 @@ function renderOverview() {
   $('#simResetBtn')?.addEventListener('click', () => { state.simFomo = null; renderOverview(); });
 
   $('#heroMineBtn')?.addEventListener('click', () => switchTab('mine'));
+  $('#explainerMineBtn')?.addEventListener('click', () => switchTab('mine'));
+  $('#explainerAuditBtn')?.addEventListener('click', () => openAuditDrawer());
   $('#heroAuditBtn')?.addEventListener('click', () => openAuditDrawer());
   $('#mechAuditLink')?.addEventListener('click', (e) => { e.preventDefault(); openAuditDrawer(); });
   $('#holdersAuditBtn')?.addEventListener('click', () => openAuditDrawer());
@@ -2589,9 +2520,9 @@ function renderMine() {
   const tk = token();
   const bal = myBalances();
   const m = state.miner;
-  const subs = Number(m?.subs || tk?.subs || 128);
+  const subs = Number(m?.subs || tk?.subs || 32);
   const foundSize = m?.found?.size || 0;
-  const defaultAmt = tk?.maxMintAmount || tk?.lim || '100000';
+  const defaultAmt = tk?.maxMintAmount || tk?.lim || '50000';
   const maxWorkers = Math.max(1, Math.min(32, navigator.hardwareConcurrency || 4));
   const eta = computeRtx4070Eta(tk);
   const etaNetLabel = t(eta.level === 'congested' ? 'netCongested' : eta.level === 'active' ? 'netActive' : 'netSmooth');
@@ -2639,7 +2570,7 @@ function renderMine() {
             <span>${esc(t('subProofs'))}: <strong class="mint" id="mineMatrixCounter">${foundSize}</strong> / ${subs}</span>
             <span class="gold">${esc(t('rtx4070Est'))}: ${esc(eta.text)} (${esc(etaNetLabel)})</span>
           </div>
-          <div class="mine-matrix-128" id="mineMatrix128" aria-label="128 sub-proofs live matrix">${cellsHtml}</div>
+          <div class="mine-matrix-128" id="mineMatrix128" aria-label="32 sub-proofs live matrix">${cellsHtml}</div>
           <div class="mine-probe-bar" id="mineProbeInspect">
             <span>${esc(m?.lastInspect || t('mineInspectHint'))}</span>
             <span class="muted">16 × ${Math.ceil(subs / 16)}</span>
@@ -2673,7 +2604,7 @@ function renderMine() {
         ${statCard('<span id="mpBest" class="gold">0</span> ppm', t('bestPpm'))}
       </div>
       <div class="bar" style="margin:.15rem 0 0"><i id="mpBar" style="width:${(foundSize / Math.max(1, subs)) * 100}%"></i></div>
-      <p class="status" id="mineStatus" style="margin:.2rem 0 0">${esc(m?.status || (state.demo ? t('mineDemoHint') : ''))}</p>
+      <p class="status" id="mineStatus" style="margin:.2rem 0 0">${esc(m?.status || '')}</p>
     </div>
 
     <!-- RIGHT: LAUNCHPAD, TELEMETRY & WORKER STREAM -->
@@ -2684,11 +2615,12 @@ function renderMine() {
             <div class="eyebrow">QUANTUM INTERFERENCE WORKER</div>
             <h2>${esc(t('mineTitle'))}</h2>
           </div>
-          <span class="pill pill-live">${fmtInt(tk?.lim ?? 100000)} / lot</span>
+          <span class="pill pill-live">${fmtInt(tk?.lim ?? 50000)} / lot</span>
         </div>
 
         ${!genesisDeployed() ? `<div class="banner">${esc(t('mineNotStarted'))}</div>` : ''}
 
+        <p class="muted browser-note">${esc(st('browserNote'))}</p>
         <form id="mineForm">
           <div class="row">
             <div class="field">
@@ -2703,7 +2635,7 @@ function renderMine() {
 
           <div class="chip-row" style="margin:.45rem 0 .45rem">
             <button class="chip" type="button" data-mine-amt="${esc(defaultAmt)}" ${m?.active ? 'disabled' : ''}>${esc(t('mineQuickMax'))} (${fmtInt(defaultAmt)})</button>
-            <button class="chip" type="button" data-mine-amt="50000" ${m?.active ? 'disabled' : ''}>50,000</button>
+            <button class="chip" type="button" data-mine-amt="25000" ${m?.active ? 'disabled' : ''}>25,000</button>
             <button class="chip" type="button" data-mine-amt="10000" ${m?.active ? 'disabled' : ''}>10,000</button>
           </div>
 
@@ -2714,7 +2646,7 @@ function renderMine() {
             <button class="btn btn-danger" id="mineStop" type="button" ${m?.active ? '' : 'disabled'}>${esc(t('stop'))}</button>
           </div>
           <button class="btn btn-primary ${m?.proof ? 'btn-ready-pulse' : ''}" id="mineSend" type="button" style="width:100%;margin-top:.55rem" ${m?.proof ? '' : 'disabled'}>
-            ${esc(t('sendMint'))}${m?.proof ? ' (128/128 ✓)' : ''}
+            ${esc(t('sendMint'))}${m?.proof ? ' (32/32 ✓)' : ''}
           </button>
         </form>
       </div>
@@ -2729,7 +2661,7 @@ function renderMine() {
           <dt>${esc(t('chain'))}</dt><dd class="mono">${state.chainId ?? '—'}${chainMismatch() ? ` <span class="red">(${esc(t('wrongChain'))})</span>` : ''}</dd>
           <dt>${esc(t('ethBalance'))}</dt><dd class="mono">${state.ethBalanceWei != null ? weiToEth(state.ethBalanceWei) + ' ETH' : '—'}</dd>
           <dt>${esc(t('qdcyBalance'))}</dt><dd class="mono">${fmtInt(bal.fungible)} / ${fmtInt(bal.tranche)} / <b class="mint">${fmtInt(bal.total)}</b></dd>
-          <dt>${esc(t('maxMintNow'))}</dt><dd class="mono">${fmtInt(tk?.maxMintAmount ?? 100000)}</dd>
+          <dt>${esc(t('maxMintNow'))}</dt><dd class="mono">${fmtInt(tk?.maxMintAmount ?? 50000)}</dd>
         </dl>
       </div>
 
@@ -2875,7 +2807,6 @@ function terminateWorkers(m) {
   for (const w of m.workers) { try { w.postMessage({ type: 'stop' }); w.terminate(); } catch {} }
   m.workers = [];
   if (m.refreshTimer) { clearInterval(m.refreshTimer); m.refreshTimer = null; }
-  if (m.demoTimer) { clearInterval(m.demoTimer); m.demoTimer = null; }
 }
 function stopMining() {
   const m = state.miner; if (!m) return;
@@ -2903,11 +2834,10 @@ async function startMining() {
     workers: [], log: [], status: '', proof: null, restarts: 0, ctx: null,
     drift: Number(tk.drift ?? 32), delay: Number(tk.delay ?? 5), anchorAge: Number(tk.delay ?? 5),
     scanCursor: -1, lastInspect: '',
-    refreshTimer: null, demoTimer: null, resolveAttempt: null,
+    refreshTimer: null, resolveAttempt: null,
   };
   optical.target.mining = true;
   renderMine();
-  if (state.demo) return demoMine(m);
   mineLog(`mining ${amt} ${TICK} @ ${m.ppm} ppm × ${m.subs}, ${workerCount} workers`);
   while (m.active) {
     const outcome = await miningAttempt(m);
@@ -2922,56 +2852,6 @@ async function startMining() {
   renderMine();
   updateMineProgress();
   updateMineDrift();
-}
-
-function demoMine(m) {
-  const anchorBlock = (state.overview?.tipBlock || 23451234) - m.delay;
-  m.ctx = { chainId: 1, tick: TICK, amt: m.amt, miner: state.account, anchor: anchorBlock, anchorHash: '0x' + '4a'.repeat(32), txNonce: 7 };
-  m.anchorAge = m.delay;
-  mineLog(`DEMO optical probe: anchor #${anchorBlock}, ${m.ppm} ppm × ${m.subs} subs, ${m.workerCount} workers`);
-  setMineStatus(t('mining') + ' (demo)');
-  updateMineDrift();
-
-  // Shuffle 0..subs-1 so discoveries pop realistically across the 16x8 matrix like parallel worker shards
-  const remaining = Array.from({ length: m.subs }, (_, i) => i);
-  for (let i = remaining.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
-  }
-
-  let tickCount = 0;
-  m.demoTimer = setInterval(() => {
-    if (!m.active) return;
-    tickCount++;
-    const batch = Math.min(remaining.length, 3 + Math.floor(Math.random() * 4));
-    for (let k = 0; k < batch; k++) {
-      const subIdx = remaining.pop();
-      const qnonce = 100000 + subIdx * 7919 + Math.floor(Math.random() * 4096);
-      const peakPpm = m.ppm + 120 + Math.floor(Math.random() * 8800);
-      onSubProofFound(m, subIdx, qnonce, peakPpm);
-      if (k === batch - 1) {
-        mineLog(`sub #${subIdx} captured qnonce=${qnonce} peak=${peakPpm.toLocaleString()} ppm (${m.found.size}/${m.subs})`);
-      }
-    }
-    m.triesByWorker.set(0, (m.triesByWorker.get(0) || 0) + 18500 + Math.floor(Math.random() * 6400));
-    if (tickCount % 5 === 0) {
-      m.anchorAge = Math.min(m.drift - 4, m.anchorAge + 1);
-      updateMineDrift();
-    }
-    updateMineProgress();
-
-    if (remaining.length === 0) {
-      clearInterval(m.demoTimer); m.demoTimer = null; m.active = false;
-      optical.target.mining = false;
-      m.proof = { qnonces: [...m.found.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v.qnonce) };
-      setMineStatus(t('proofReady') + ' (demo)');
-      mineLog('✓ all 128 sub-proofs locked — click "send mint inscription"');
-      triggerOpticalPulse('fomo');
-      renderMine();
-      updateMineProgress();
-      updateMineDrift();
-    }
-  }, 220);
 }
 
 async function miningAttempt(m) {
@@ -3048,7 +2928,7 @@ async function miningAttempt(m) {
 
 async function sendMintProof() {
   const m = state.miner; if (!m?.proof || !m.ctx) throw new Error('no proof ready');
-  if (!state.demo) {
+  {
     const tk = token();
     const age = parseInt(await providerRequest('eth_blockNumber'), 16) - m.ctx.anchor;
     if (tk && age > Number(tk.drift ?? 32)) throw new Error(`anchor expired (age ${age} > drift ${tk.drift}); mine again`);
@@ -3101,9 +2981,6 @@ function renderMarket() {
   const open = marketOpen();
   const allActive = sortedListings(state.listings.filter((l) => !l.status || l.status === 'active'));
   const pending = state.pendingBuy;
-  const demoSwitchBtn = state.demo
-    ? `<button class="btn btn-sm btn-ghost" id="demoMarketLockToggle" type="button">${esc(state.demoMarketLocked ? t('demoToggleOpen') : t('demoToggleLock'))}</button>`
-    : '';
 
   if (!open) {
     const maxB = BigInt(tk?.max || String(PROTOCOL_MAX_SUPPLY));
@@ -3141,7 +3018,6 @@ function renderMarket() {
           <div style="display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap">
             <button class="btn btn-gold" id="lockedGoMine" type="button">${BOLT_SVG} ${esc(t('startMiningCta'))}</button>
             <button class="btn btn-outline-mint" id="lockedGoStudio" type="button">${esc(t('openStudio'))}</button>
-            ${demoSwitchBtn}
           </div>
 
           <div class="ghost-orderbook" aria-hidden="true">
@@ -3161,7 +3037,6 @@ function renderMarket() {
       </div>`;
     $('#lockedGoMine')?.addEventListener('click', () => switchTab('mine'));
     $('#lockedGoStudio')?.addEventListener('click', () => switchTab('studio'));
-    $('#demoMarketLockToggle')?.addEventListener('click', () => { state.demoMarketLocked = !state.demoMarketLocked; renderAll(); });
     return;
   }
 
@@ -3244,7 +3119,7 @@ function renderMarket() {
         <div style="margin-top:auto;padding-top:.2rem">
           ${isMine
             ? `<button class="btn btn-danger" style="width:100%" data-cancel="${esc(l.id)}" type="button">${esc(t('cancel'))}</button>`
-            : `<button class="btn btn-gold" style="width:100%" data-buy="${esc(l.id)}" type="button" ${(!custody && !state.demo) ? 'disabled' : ''}>${BOLT_SVG} ${esc(t('buy'))}</button>`}
+            : `<button class="btn btn-gold" style="width:100%" data-buy="${esc(l.id)}" type="button" ${(!custody) ? 'disabled' : ''}>${BOLT_SVG} ${esc(t('buy'))}</button>`}
         </div>
       </div>`;
   }).join('');
@@ -3276,7 +3151,6 @@ function renderMarket() {
         <h2>${esc(t('mktTitle'))}</h2>
       </div>
       <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
-        ${demoSwitchBtn}
         <span class="pill pill-live"><span class="pulse-dot"></span>${allActive.length} ACTIVE ASKS</span>
       </div>
     </div>
@@ -3332,7 +3206,7 @@ function renderMarket() {
     </div>
   </div>
 
-  ${!custody && !state.demo ? `<div class="banner" style="width:100%;margin:0">${esc(t('custodyMissing'))}</div>` : ''}
+  ${!custody ? `<div class="banner" style="width:100%;margin:0">${esc(t('custodyMissing'))}</div>` : ''}
   ${pending ? `<div class="card card-active"><div class="card-head" style="margin-bottom:.4rem"><h3>⚠ Pending Step 2 Buy Inscription</h3><span class="pill pill-gold">ACTION REQUIRED</span></div>
     <p class="mono">listing ${esc(pending.listingId)} · payment ${txLink(pending.payHash)}</p>
     <button class="btn btn-gold" id="retryBuyBtn" type="button">${BOLT_SVG} Send Step 2 Buy Inscription</button></div>` : ''}
@@ -3392,7 +3266,7 @@ function renderMarket() {
           <span class="muted">${esc(t('mktPlaceIdle'))}</span>
         </div>
 
-        <button class="btn btn-gold" type="submit" style="margin-top:.75rem;width:100%" ${(!custody && !state.demo) ? 'disabled' : ''}>${BOLT_SVG} ${esc(t('listBtn'))}</button>
+        <button class="btn btn-gold" type="submit" style="margin-top:.75rem;width:100%" ${(!custody) ? 'disabled' : ''}>${BOLT_SVG} ${esc(t('listBtn'))}</button>
       </form>
 
       <h3 style="margin-top:1.3rem;margin-bottom:.6rem">${esc(t('myListings'))}</h3>
@@ -3423,7 +3297,6 @@ function renderMarket() {
   </div>`;
 
   // Bind Market Clearinghouse interactions
-  $('#demoMarketLockToggle')?.addEventListener('click', () => { state.demoMarketLocked = !state.demoMarketLocked; renderAll(); });
 
   el.querySelectorAll('[data-mkt-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -3608,7 +3481,6 @@ function renderBuyModal() {
       </div>
     </div>
 
-    ${state.demo ? `<div class="banner info" style="margin:0">${esc(t('buyDemoNote'))}</div>` : ''}
     ${bm.error ? `<div class="banner error" style="margin:0">${esc(bm.error)}</div>` : ''}
 
     <div style="display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap">
@@ -3627,18 +3499,6 @@ async function executeModalBuy() {
   if (!bm || bm.busy) return;
   const listing = bm.listing;
   const listingId = listing.id;
-
-  if (state.demo) {
-    bm.busy = true; bm.step = 1; bm.error = null; renderBuyModal();
-    await new Promise((r) => setTimeout(r, 420));
-    bm.payHash = '0x' + 'demo'.repeat(16);
-    bm.step = 2; renderBuyModal();
-    await new Promise((r) => setTimeout(r, 420));
-    bm.step = 3; bm.busy = false; renderBuyModal();
-    toast(t('demoSent') + `pay ${weiToEth(listing.priceWei)} ETH to custody, data=qdecay-market:${listingId}\nthen buy inscription {listing:"${listingId}",pay:"0x…"}`);
-    setTimeout(() => closeBuyModal(true), 600);
-    return;
-  }
 
   try {
     if (!state.account) throw new Error(t('connectFirst'));
@@ -3674,11 +3534,11 @@ async function executeModalBuy() {
 
 async function submitList() {
   if (!marketOpen()) throw new Error(t('marketClosed'));
-  const custody = marketCustody(); if (!custody && !state.demo) throw new Error(t('custodyMissing'));
+  const custody = marketCustody(); if (!custody) throw new Error(t('custodyMissing'));
   if (!state.account) throw new Error(t('connectFirst'));
   const mode = document.querySelector('input[name=listMode]:checked').value;
   const priceWei = ethToWei($('#listPrice').value); if (BigInt(priceWei) === 0n) throw new Error('price must be > 0');
-  const fields = { price: priceWei, to: custody || '0x2222222222222222222222222222222222222222' };
+  const fields = { price: priceWei, to: custody || '' };
   if (mode === 'amt') {
     const amt = $('#listAmt').value.trim(); if (!/^\d+$/.test(amt) || BigInt(amt) === 0n) throw new Error('invalid amount');
     fields.amt = amt;
@@ -3699,9 +3559,9 @@ async function cancelListing(listingId) {
 async function retryBuyInscription() {
   const pending = state.pendingBuy; if (!pending) throw new Error('no pending buy');
   const hash = await sendInscription(inscription('buy', { listing: pending.listingId, pay: pending.payHash }));
-  if (hash || state.demo) {
+  if (hash) {
     state.pendingBuy = null; localStorage.removeItem('qdecay-pending-buy');
-    toast('Buy inscription sent: ' + (hash || '(demo)'));
+    toast('Buy inscription sent: ' + hash);
     setTimeout(() => { loadMarket().then(renderMarket); loadAddress(); }, 15000);
     renderMarket();
   }
@@ -3868,7 +3728,7 @@ function renderStudio() {
   <div class="card">
     <div class="card-head">
       <div><div class="eyebrow">UTXO LOT MANAGEMENT</div><h2>${esc(t('tranches'))} <span class="muted">(${tranches.length})</span></h2></div>
-      <span class="pill pill-live">${lang === 'zh' ? '10万标准张 · 勾选多张一键合并' : '100k std lot · check 2+ to merge'}</span>
+      <span class="pill pill-live">${lang === 'zh' ? '5万标准张 · 勾选多张一键合并' : '50k std lot · check 2+ to merge'}</span>
     </div>
     ${tranches.length ? `
       <div class="tranche-grid">
@@ -4027,7 +3887,7 @@ function renderStudio() {
       </div>
       <div class="code-box" style="margin-bottom:.85rem">
         <span>${wrapperAddress() ? addrLink(wrapperAddress()) : '—'}</span>
-        <span class="pill pill-locked"><span class="cryo-dot"></span> DEPLOYED</span>
+        <span class="pill pill-locked"><span class="cryo-dot"></span> NOT CONFIGURED</span>
       </div>
       ${reserveRows()}
       <h3 style="margin-top:1.1rem;margin-bottom:.55rem">${esc(t('deposits'))}</h3>
@@ -4207,19 +4067,7 @@ async function runAddressAudit(rawAddr) {
   const minScanDelay = new Promise((r) => setTimeout(r, 340));
   try {
     let data;
-    if (state.demo) {
-      const lower = addr.toLowerCase();
-      if (lower === DEMO_ACCOUNT.toLowerCase()) data = state.addressData;
-      else {
-        const hit = (state.holders || []).find((h) => h.address.toLowerCase() === lower);
-        data = {
-          address: addr, balances: { [TICK]: hit ? hit.balance : '0' },
-          trancheBalances: { [TICK]: '0' }, totalBalances: { [TICK]: hit ? hit.balance : '0' }, tranches: { [TICK]: [] },
-        };
-      }
-    } else {
-      data = await api(`/api/address/${addr}`);
-    }
+    data = await api(`/api/address/${addr}`);
     await minScanDelay;
     state.auditResult = data;
     triggerOpticalPulse('subproof');
@@ -4265,7 +4113,7 @@ function renderAuditDrawer() {
     ${r ? `<div class="audit-verified-card">
       <div class="card-head" style="margin-bottom:.5rem">
         <span class="pill pill-live">✓ ${esc(t('auditVerified'))}</span>
-        <span class="mono muted" style="font-size:.72rem">${tip != null && tip >= 0 ? '#' + fmtInt(tip) : 'DEMO'}</span>
+        <span class="mono muted" style="font-size:.72rem">${tip != null && tip >= 0 ? '#' + fmtInt(tip) : '—'}</span>
       </div>
       <div class="mono" style="margin:0 0 .65rem">${addrLink(r.address || state.auditQuery)}</div>
       <dl class="kv">
@@ -4292,12 +4140,12 @@ function renderAuditDrawer() {
 function switchTab(nextTab) {
   state.tab = nextTab;
   renderAll();
-  if (!state.demo && state.tab === 'market') loadMarket().then(renderMarket).catch(() => {});
-  if (!state.demo && state.tab === 'studio') {
+  if (state.tab === 'market') loadMarket().then(renderMarket).catch(() => {});
+  if (state.tab === 'studio') {
     loadAddress().then(renderStudio).catch(() => {});
     loadReserve().then(renderStudio).catch(() => {});
   }
-  if (!state.demo && state.tab === 'mine') {
+  if (state.tab === 'mine') {
     refreshWallet().then(() => { loadAddress().then(renderMine); }).catch(() => {});
   }
 }
@@ -4318,23 +4166,6 @@ function renderAll() {
   if (!$('#auditDrawer').classList.contains('hidden')) renderAuditDrawer();
 }
 
-async function setDemo(on) {
-  state.demo = on;
-  state.simFomo = null;
-  const url = new URL(location.href);
-  if (on) url.searchParams.set('demo', '1'); else url.searchParams.delete('demo');
-  history.replaceState(null, '', url);
-  if (state.miner?.active) stopMining();
-  state.miner = null;
-  if (on) { applyDemo(); await refreshWallet(); }
-  else {
-    state.account = null; state.addressData = null;
-    await loadCore(); await refreshWallet();
-    await Promise.all([loadMarket(), loadAddress(), loadReserve()]);
-  }
-  renderAll();
-}
-
 async function boot() {
   document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
   $('#langSelect').addEventListener('change', (e) => {
@@ -4342,11 +4173,6 @@ async function boot() {
     lang = e.target.value;
     localStorage.setItem('qdecay-lang', lang);
     renderAll();
-  });
-  $('#fxToggle')?.addEventListener('click', () => {
-    state.fxEnabled = !state.fxEnabled;
-    localStorage.setItem('qdecay-fx', state.fxEnabled ? '1' : '0');
-    renderBanner();
   });
   $('#connectBtn').addEventListener('click', connectWallet);
   $('#auditBtn').addEventListener('click', openAuditDrawer);
@@ -4361,12 +4187,9 @@ async function boot() {
     eth().on('chainChanged', async () => { await refreshWallet(); renderAll(); });
   }
 
-  if (state.demo) { applyDemo(); await refreshWallet(); }
-  else {
-    await loadCore();
-    await refreshWallet();
-    await Promise.all([loadMarket(), loadAddress(), loadReserve()]);
-  }
+  await loadCore();
+  await refreshWallet();
+  await Promise.all([loadMarket(), loadAddress(), loadReserve()]);
   renderAll();
   if (!optical.rafId) optical.rafId = requestAnimationFrame(renderWaferFrame);
 
@@ -4377,7 +4200,7 @@ async function boot() {
   }, 1000);
 
   setInterval(async () => {
-    if (state.demo || document.hidden) return;
+    if (document.hidden) return;
     await loadCore();
     if (state.tab === 'market') await loadMarket();
     if (state.tab === 'studio') { await loadAddress(); await loadReserve(); }

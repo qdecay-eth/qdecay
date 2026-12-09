@@ -1,32 +1,62 @@
-# QDECAY (QDCY) — Agent Instructions
+# QDECAY (QDCY) - Agent Instructions
 
 Quantum-decay inscription token on Ethereum mainnet. Website: https://qdecay.com
 Source: https://github.com/zsf196921-cmyk/qdecay
+Full mining instructions: AGENT.md in the repo.
 
 ## Rules
 - 0% developer reserve, no premine. 100% mined.
-- Max supply 21,000,000,000 QDCY. Per mint: 50,000 or 100,000.
+- Max supply 21,000,000,000 QDCY. Per mint: 25,000 or 50,000.
 - Minting opens 1 hour after the genesis deploy inscription.
 - Unminted quota decays 21,000,000/hour, starting 2 hours after deploy.
 - Tiered burn: network rate >200/300/400/500 lots/hour burns extra
-  20k/30k/50k/80k quota per 100k lot. Tier follows the rolling rate.
-- Epoch burn: rate >1,600 lots/hour burns 5%起, max 60% of remaining
-  quota per epoch (~6 min).
-- Proof: 128 sub-proofs, 14-qubit interference simulation, difficulty
-  rises with minted progress (135,000 → 200,000 ppm) plus dynamic adjustment.
+  10k/15k/25k/40k quota per 50k lot. Tier follows the rolling rate.
+- Epoch burn: rate >1,600 lots/hour burns 5% and up, max 60% of
+  remaining quota per epoch (~6 min).
+- Proof: 32 sub-proofs, 14-qubit interference simulation, difficulty
+  rises with minted progress (120,000 -> 135,000 ppm) plus dynamic
+  adjustment (bounds 120,000-170,000 ppm). Roughly 1-4 minutes per
+  lot for a browser multi-worker / multi-thread CPU miner at the
+  start; slower as difficulty adjusts.
 - Market opens only after minting completes. Transfers/split/merge work
   immediately after minting.
 
 ## Mining with a bot / agent
-1. Clone the repo, Node.js 22+.
+1. Clone the repo. Requires Node.js >= 24. No install step.
+   `git clone https://github.com/zsf196921-cmyk/qdecay && cd qdecay`
 2. Fund a dedicated hot wallet with a small amount of ETH for gas.
-3. CPU: `node src/cli.js mine --broadcast` (see README for env vars).
-4. GPU: build the CUDA miner in `gpu/cuda/`, then
-   `node src/cli.js mine --gpu --broadcast`.
-5. Each mint is one 0-value self-transfer carrying the inscription JSON.
+   Keep its private key only in your local environment / `.env`;
+   never share or commit it.
+3. Set environment:
+   `QDECAY_CHAIN_ID=1`
+   `QDECAY_RPC_URL=<your Ethereum mainnet RPC URL>`
+   `QDECAY_SERVER_URL=https://qdecay.com` (this is also the mainnet
+   default when unset)
+   `QDECAY_PRIVATE_KEY=0x...` (dedicated hot wallet only)
+4. Check first: `curl -s https://qdecay.com/api/config` and
+   `curl -s https://qdecay.com/api/tokens/QDCY` (lim, subs, ppm,
+   remaining, maxMintAmount, mintOpensAt). The mainnet miner may be
+   started early: it polls about every 30s, prints why it is waiting,
+   and starts by itself once minting opens. It exits when the
+   mintable quota is exhausted.
+5. Dry-run first (finds a real proof, sends nothing):
+   `node src/cli.js mine --count 1`
+6. CPU, continuous (`--count` defaults to 1 lot only, pass a large
+   number to keep going):
+   `node src/cli.js mine --count 100000 --max-gwei 30 --broadcast`
+7. GPU: build the CUDA miner, selftest, then mine through the CLI:
+   `cmake -S gpu/cuda -B gpu/cuda/build -DCMAKE_BUILD_TYPE=Release`
+   `cmake --build gpu/cuda/build -j`
+   `gpu/cuda/build/qdecay-gpu-miner --selftest`
+   `node src/cli.js mine --gpu --count 1` (dry-run)
+   `node src/cli.js mine --gpu --count 100000 --max-gwei 30 --broadcast`
+8. Each mint is one 0-value self-transfer carrying the inscription JSON.
    The proof is bound to your address, anchor block and tx nonce.
+9. Check balance: `node src/cli.js balance 0xYourAddress`.
+   Stop with Ctrl+C.
 
 ## API
 - GET https://qdecay.com/api/config
 - GET https://qdecay.com/api/overview
 - GET https://qdecay.com/api/tokens/QDCY
+- GET https://qdecay.com/api/address/0xYourAddress

@@ -5,6 +5,6 @@ window.QDECAY_CONFIG = {
   apiBase: '',
   tick: 'QDCY',
   chainId: 1,
-  wrapperAddress: '0xde667d41e83b395a29c305260abd28b7cd42db6d',
+  wrapperAddress: '',
   explorerBase: 'https://etherscan.io',
 };

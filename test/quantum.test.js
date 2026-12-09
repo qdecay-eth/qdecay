@@ -85,9 +85,9 @@ test('quantum proof generate and verify at low threshold', () => {
 test('quantum difficulty curve rises with minted supply', () => {
   const token = { ...DEFAULT_TOKEN };
   assert.equal(token.proof, 'quantum');
-  assert.equal(difficultyPpm(0n, token), 135000);
-  assert.equal(difficultyPpm(10500000000n, token), 178030); // 50% steep curve
-  assert.equal(difficultyPpm(21000000000n, token), 200000);
+  assert.equal(difficultyPpm(0n, token), 120000);
+  assert.equal(difficultyPpm(10500000000n, token), 129930); // 50% steep curve
+  assert.equal(difficultyPpm(21000000000n, token), 135000);
   let previous = 0;
   for (let pct = 0; pct <= 100; pct += 5) {
     const ppm = difficultyPpm((21000000000n * BigInt(pct)) / 100n, token);
@@ -98,7 +98,7 @@ test('quantum difficulty curve rises with minted supply', () => {
   // Calibrated base work: 128 sub-proofs at 135,000 ppm ≈ 4.5M expected
   // evaluations per mint (~30s at 150,000 eval/s on an RTX 4070-class GPU).
   const baseEvals = DEFAULT_TOKEN.subs * expectedQuantumTriesPerSubProof(DEFAULT_TOKEN.ppm);
-  assert.ok(baseEvals > 3.5e6 && baseEvals < 6e6, `base evals ${baseEvals}`);
+  assert.ok(baseEvals > 4e5 && baseEvals < 8e5, `base evals ${baseEvals}`);
   // Crowded cap (+24,000 ppm adjustment, before supply curve) multiplies
   // expected work roughly 2.8x on the measured table (~85s/lot for that
   // GPU; tail-fit variants give up to ~160s, inside the 1-3 min band).
@@ -111,15 +111,15 @@ test('quantum difficulty curve rises with minted supply', () => {
 test('quantum deploy/mint inscriptions round-trip', () => {
   const deploy = buildDeployInscription();
   assert.equal(deploy.proof, 'quantum');
-  assert.equal(deploy.ppm, 135000);
-  assert.equal(deploy.ppmCurve, 65000);
-  assert.equal(deploy.subs, 128);
+  assert.equal(deploy.ppm, 120000);
+  assert.equal(deploy.ppmCurve, 15000);
+  assert.equal(deploy.subs, 32);
   assert.equal(deploy.decay, '21000000');
   assert.equal(deploy.epoch, 30);
   assert.equal(deploy.target, 20);
   assert.equal(deploy.window, 10);
-  assert.equal(deploy.ppmMin, 135000);
-  assert.equal(deploy.ppmMax, 225000);
+  assert.equal(deploy.ppmMin, 120000);
+  assert.equal(deploy.ppmMax, 170000);
   assert.deepEqual(parseInscriptionText(encodeInscription(deploy)), deploy);
 
   const mint = buildMintInscription({

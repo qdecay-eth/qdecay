@@ -1017,7 +1017,7 @@ export class IndexerState {
       if (timestamp < (token.deployTimestamp ?? 0) + (token.mintDelay ?? 0)) return this.reject('minting not open yet');
       if (amt > BigInt(token.lim)) return this.reject('amount exceeds per-mint limit');
       // Half/full-lot metering: mint amount must be lim/2 or lim
-      // (50,000 or 100,000 for QDCY), except the final partial mint when
+      // (25,000 or 50,000 for QDCY), except the final partial mint when
       // remaining quota (net of its own activity decay) is below half a
       // lot. Epoch/FOMO/difficulty metering is in milli-lots, so a
       // half-lot mint counts 0.5 lot.

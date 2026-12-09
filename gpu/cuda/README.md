@@ -1,8 +1,9 @@
 # QDECAY GPU miner (CUDA + host reference)
 
-Native proof search for QDECAY's 14-qubit interference proof: 128
-sub-proofs per lot, 135,000–165,000 ppm dynamic difficulty, 50,000 /
-100,000 mint amounts. Same mining flow as the browser/CLI miners —
+Native proof search for QDECAY's 14-qubit interference proof: 32
+sub-proofs per lot, 120,000 ppm starting difficulty rising toward
+135,000 ppm with minted progress (dynamic bounds 120,000–170,000 ppm),
+25,000 / 50,000 mint amounts. Same mining flow as the browser/CLI miners —
 search qnonces until every sub-proof index locks a peak at or above
 the threshold (`qnonce = candidate*subs + subIndex`, distinct by
 construction), then the Node CLI sends one anchor-bound inscription
@@ -57,11 +58,15 @@ gpu/cuda/build/qdecay-gpu-miner --benchmark --evals 200000 --batch 512
 ```
 
 Mine through the Node CLI (recommended; it handles anchor/difficulty/
-nonce refresh and dry-run safety):
+nonce refresh and dry-run safety). Requires Node.js >= 24 and the
+environment from `AGENT.md` (`QDECAY_CHAIN_ID=1`, `QDECAY_RPC_URL`,
+`QDECAY_SERVER_URL=https://qdecay.com`, dedicated hot-wallet
+`QDECAY_PRIVATE_KEY` kept only in your local env). `--count` defaults
+to 1 lot; pass a large number to keep mining:
 
 ```bash
-npm run mine -- --gpu --amt 100000            # dry-run
-npm run mine -- --gpu --amt 100000 --broadcast
+node src/cli.js mine --gpu --count 1                              # dry-run
+node src/cli.js mine --gpu --count 100000 --max-gwei 30 --broadcast
 npm run mine -- --offline --gpu --ppm 20000 --subs 4   # offline check
 ```
 
@@ -69,9 +74,9 @@ Or standalone (JSON handoff; you are responsible for anchor freshness):
 
 ```bash
 gpu/cuda/build/qdecay-gpu-miner --search --json \
-  --chain-id 1 --tick QDCY --amt 100000 \
+  --chain-id 1 --tick QDCY --amt 50000 \
   --miner 0xYourAddress --anchor <block> --anchor-hash 0x<hash> \
-  --tx-nonce <pending nonce> --ppm 135000 --subs 128
+  --tx-nonce <pending nonce> --ppm 120000 --subs 32
 ```
 
 Options: `--batch N` candidates per launch, `--block-threads N`
@@ -92,7 +97,6 @@ Options: `--batch N` candidates per launch, `--block-threads N`
 
 **Unverified on real GPU hardware in the development environment**
 (no nvcc/GPU there; host-reference vectors and search are verified).
-The ~150,000 eval/s / ~30 s-per-lot RTX 4070 figures in the main
-README are calibration targets from difficulty design, not measured
-results for this miner. Benchmark on the actual card (`--benchmark`)
-and re-check difficulty calibration before genesis.
+Benchmark on the actual card (`--benchmark`) before relying on any
+throughput estimate; live difficulty comes from the indexer API
+(`GET https://qdecay.com/api/tokens/QDCY`).

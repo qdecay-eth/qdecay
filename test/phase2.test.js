@@ -42,23 +42,23 @@ function findShaProof(ctx, bits, subs) {
   return qnonces;
 }
 
-test('decay accounting: linear, capped, 4h delay before decay starts', () => {
+test('decay accounting: linear, capped, 2h delay before decay starts', () => {
   const token = { ...DEFAULT_TOKEN, deployBlock: 100, deployTimestamp: 1000 };
-  // Nothing decays in the first 4h; then 21,000,000 per hour.
+  // Nothing decays in the first 2h; then 21,000,000 per hour.
   assert.equal(decayedQuota(token, 0n, 1000), 0n);
-  assert.equal(decayedQuota(token, 0n, 1000 + 14400), 0n);
-  assert.equal(decayedQuota(token, 0n, 1000 + 14400 + 3600), 21000000n);
-  assert.equal(remainingMintable(token, 0n, 1000 + 14400 + 3600), 21000000000n - 21000000n);
-  assert.equal(decayedQuota(token, 0n, 1000 + 14400 + 1800), 10500000n);
+  assert.equal(decayedQuota(token, 0n, 1000 + 7200), 0n);
+  assert.equal(decayedQuota(token, 0n, 1000 + 7200 + 3600), 21000000n);
+  assert.equal(remainingMintable(token, 0n, 1000 + 7200 + 3600), 21000000000n - 21000000n);
+  assert.equal(decayedQuota(token, 0n, 1000 + 7200 + 1800), 10500000n);
   assert.equal(decayedQuota(token, 0n, 500), 0n);
   // Cap: minted + decayed + remaining == max even after the full window.
   const farFuture = 1000 + 1000 * 3600;
   assert.equal(decayedQuota(token, 5000000000n, farFuture), 16000000000n);
   assert.equal(remainingMintable(token, 5000000000n, farFuture), 0n);
-  // Estimate at target pace (200 lots/h = 20M/h mint vs 21M/h decay):
-  // 20/41 ≈ 48.8% of remaining is expected to be minted.
+  // Estimate at target pace (200 lots/h = 10M/h mint vs 21M/h decay):
+  // 10/31 of remaining is expected to be minted.
   const estimate = effectiveFinalSupplyEstimate(token, 0n, 1000);
-  assert.equal(estimate, (21000000000n * 20n) / 41n);
+  assert.equal(estimate, (21000000000n * 10n) / 31n);
   // Legacy token without decay parameters decays nothing.
   const legacy = { max: '1000', lim: '100', deployTimestamp: 1000 };
   assert.equal(decayedQuota(legacy, 0n, 999999), 0n);
@@ -67,8 +67,8 @@ test('decay accounting: linear, capped, 4h delay before decay starts', () => {
 
 test('dynamic difficulty: rolling window, bounds, epoch 0, legacy', () => {
   const base = { ...DEFAULT_TOKEN, deployBlock: 0 };
-  // Epoch 0 (first 30 blocks): no adjustment, base 135,000 ppm.
-  assert.equal(requiredPpm(0n, { ...base, epochMints: {} }, 0).ppm, 135000);
+  // Epoch 0 (first 30 blocks): no adjustment, base 120,000 ppm.
+  assert.equal(requiredPpm(0n, { ...base, epochMints: {} }, 0).ppm, 120000);
   assert.equal(requiredPpm(0n, { ...base, epochMints: {} }, 29).adjustment, 0);
   // Rolling 10-epoch window at target (200 lots): no adjustment.
   const atTarget = {};
@@ -85,15 +85,15 @@ test('dynamic difficulty: rolling window, bounds, epoch 0, legacy', () => {
   assert.ok(up.adjustment > 7000 && up.adjustment < 9000, `up ${up.adjustment}`);
   const down = requiredPpm(0n, { ...base, epochMints: { 0: 0 } }, 300);
   assert.equal(down.adjustment, 0);
-  assert.equal(down.ppm, 135000);
+  assert.equal(down.ppm, 120000);
   // First-epoch burst (e.g. 300 GPUs x 12 lots) is corrected from epoch 1:
   // window 3,600 lots vs scaled target 20 -> adjustment caps at +24,000.
   const burst = requiredPpm(0n, { ...base, epochMints: { 0: 3600 } }, 30);
   assert.equal(burst.adjustment, 24000);
-  assert.equal(burst.ppm, 159000);
+  assert.equal(burst.ppm, 144000);
   // Bounds: huge window at full supply caps at ppmMax.
   const capped = requiredPpm(21000000000n, { ...base, epochMints: { 0: 100000 } }, 30);
-  assert.equal(capped.ppm, 224000);
+  assert.equal(capped.ppm, 159000);
   assert.equal(capped.adjustment, 24000);
   // Legacy token without epoch parameters: curve only.
   const legacy = { max: '21000000000', ppm: 65000, ppmCurve: 20000 };

@@ -10,20 +10,19 @@ and serves an API + dashboard.
 Zero dependencies. Node.js >= 24 (plain ESM JavaScript). Live sends require an
 explicit `--broadcast` flag.
 
-- Genesis block: `26588007`
-- Genesis transaction: `0xdb956eec72015f4b7e6841e5130daf8a00b57fce1ba63afb5eb7155f52d12997`
-- wQDCY wrapper: `0xde667d41e83b395a29c305260abd28b7cd42db6d`
-- Website: https://qdecay.com
+- Website / indexer API: https://qdecay.com (`GET /api/config`,
+  `GET /api/tokens/QDCY`)
+- Mining with a bot/agent: see `AGENT.md`
 
-Default token: **QDCY**, max supply 21,000,000,000, per-mint 50,000 or
-100,000. 0% developer reserve, no premine: 100% mined. Minting opened
-1 hour after genesis; unminted quota decays 21,000,000/hour
+Default token: **QDCY**, max supply 21,000,000,000, per-mint 25,000 or
+50,000. 0% developer reserve, no premine: 100% mined. Minting opens
+1 hour after the genesis deploy; unminted quota decays 21,000,000/hour
 starting 2 hours after genesis. Tiered burn: network rate above
-200/300/400/500 lots/hour burns extra 20k/30k/50k/80k quota per
-100k lot, following the rolling rate up and down. Above 1,600
+200/300/400/500 lots/hour burns extra 10k/15k/25k/40k quota per
+50k lot, following the rolling rate up and down. Above 1,600
 lots/hour each epoch also burns 5% and up, max 60% of remaining quota.
-Difficulty rises with minted progress (135,000 → 200,000 ppm):
-~30s/lot on GPU at start, slower later. Market opens after minting
+Difficulty rises with minted progress (120,000 → 135,000 ppm):
+roughly 1-4 minutes/lot in a browser multi-worker miner at start, slower later. Market opens after minting
 completes (2% buy / 2% sell fee). Default proof type:
 **quantum** — a classical CPU simulation of a 14-qubit interference circuit
 (see below). A SHA-256 proof type is also available.
@@ -36,8 +35,8 @@ Every operation is a transaction with `to == from`, `value == 0`, and calldata
 equal to the UTF-8 bytes of `data:,` followed by compact JSON:
 
 ```json
-{"p":"qdecay","op":"deploy","tick":"QDCY","max":"21000000000","lim":"100000","proof":"quantum","drift":32,"delay":5,"subs":128,"ppm":135000,"ppmCurve":65000,"decay":"21000000","decayDelay":7200,"mintDelay":3600,"epoch":30,"target":20,"window":10,"ppmMin":135000,"ppmMax":225000,"fomoRate":200,"fomoCap":800,"burnRate":1600,"burnBase":500,"burnSlope":1700,"burnCap":6000}
-{"p":"qdecay","op":"mint","tick":"QDCY","amt":"100000","anchor":123456,"ah":"0x<anchor block hash>","qn":[101,202,"...128 nonces total..."],"pf":"quantum"}
+{"p":"qdecay","op":"deploy","tick":"QDCY","max":"21000000000","lim":"50000","proof":"quantum","drift":64,"delay":5,"subs":32,"ppm":120000,"ppmCurve":15000,"decay":"21000000","decayDelay":7200,"mintDelay":3600,"epoch":30,"target":20,"window":10,"ppmMin":120000,"ppmMax":170000,"fomoRate":200,"fomoCap":800,"burnRate":1600,"burnBase":500,"burnSlope":1700,"burnCap":6000}
+{"p":"qdecay","op":"mint","tick":"QDCY","amt":"50000","anchor":123456,"ah":"0x<anchor block hash>","qn":[101,202,"...32 nonces total..."],"pf":"quantum"}
 {"p":"qdecay","op":"transfer","tick":"QDCY","amt":"500","to":"0xRecipientAddress"}
 {"p":"qdecay","op":"split","tick":"QDCY","amts":["10000","20000","70000"]}
 {"p":"qdecay","op":"merge","tick":"QDCY","ids":["tr_<64 hex>","tr_<64 hex>"]}
@@ -46,7 +45,7 @@ equal to the UTF-8 bytes of `data:,` followed by compact JSON:
 {"p":"qdecay","op":"deposit","tick":"QDCY","tranche":"tr_<64 hex>","to":"0xCustodyAddress","dep":"deposit-id-2"}
 {"p":"qdecay","op":"redeem-release","tick":"QDCY","dep":"deposit-id-1","rid":"redeem-1","to":"0xRecipientAddress"}
 {"p":"qdecay","op":"checkpoint","tick":"QDCY","height":123456,"root":"0x<state root>"}
-{"p":"qdecay","op":"list","tick":"QDCY","amt":"100000","price":"2000000000000000","to":"0xMarketCustodyAddress"}
+{"p":"qdecay","op":"list","tick":"QDCY","amt":"50000","price":"2000000000000000","to":"0xMarketCustodyAddress"}
 {"p":"qdecay","op":"list","tick":"QDCY","tranche":"tr_<64 hex>","price":"500000000000000","to":"0xMarketCustodyAddress","exp":123999}
 {"p":"qdecay","op":"cancel-list","tick":"QDCY","listing":"lst_<64 hex>"}
 {"p":"qdecay","op":"buy","tick":"QDCY","listing":"lst_<64 hex>","pay":"0x<payment tx hash>"}
@@ -154,7 +153,8 @@ integer CORDIC rotation with embedded constants, gate updates truncate
 toward zero, and `peakPpm` is exact integer arithmetic. No
 `Math.sin/cos` or other libm functions are used, so every conforming
 implementation derives the identical peak ppm for the same seed.
-Consensus vectors (chainId 1, tick QDCY, amt 100000, miner
+Consensus vectors (historical test vector: chainId 1, tick QDCY,
+amt=100000, miner
 `0x7e5f...95bdf`, anchor 100, anchorHash `0x1111...`, txNonce 0,
 subIndex 0, qnonces 0–4): peaks `[16159, 11787, 5861, 13853, 12471]`
 (asserted in `test/quantum.test.js`). A
@@ -162,7 +162,7 @@ subIndex 0, qnonces 0–4): peaks `[16159, 11787, 5861, 13853, 12471]`
 10,954 ppm (float version: 10,970) with tail counts consistent with the
 table below, so difficulty calibration is unchanged. CPU verification
 is slower than the old float evaluator (~233 eval/s single-thread on
-the dev VM; 128 sub-proofs ≈ 0.55s per mint verification).
+the dev VM; 32 sub-proofs ≈ 0.14s per mint verification).
 
 Measured on this implementation (300,000-sample distribution): mean peak
 ≈ 10,970 ppm, max observed 176,442 ppm; expected tries per sub-proof
@@ -170,21 +170,20 @@ Measured on this implementation (300,000-sample distribution): mean peak
 ≈ 17,647 at 120,000 ppm (17 events), ≈ 30,000 at 130,000 ppm (10 events),
 ≈ 60,000 at 150,000 ppm (5 events). The tail is roughly exponential in
 ppm (weighted fit slope ≈ 5.9e-5 ln-tries/ppm above 65,000 ppm, flattening
-at higher thresholds), so raising ppm alone to reach GPU-scale work would
-push the threshold into a barely-sampled tail. Instead the default uses
-**128 sub-proofs at 135,000 ppm**: ≈ 36,000 expected tries per sub-proof
-(interpolated; tail-fit variants give 40,000–45,000), i.e. ≈ 4.6M expected
-evaluations per mint — about **30 seconds on an GPU miner
-at ~150,000 eval/s**, with only ~9% relative standard deviation because
-the work is spread over 128 sub-proofs. On one CPU thread of the dev VM
-(≈ 233 eval/s fixed-point) the same mint takes ≈ 5.5 hours; this difficulty is
-deliberately GPU-calibrated and CPU mining is not competitive. Indexer
-verification re-runs 128 simulations per mint (≈ 0.55s CPU at that rate);
-the mint inscription carries 128 nonces (~0.9 KB calldata). Workers **shard sub-proof indices** and the parent merges partial
+at higher thresholds). The default is **32 sub-proofs at 120,000 ppm**
+rising to 135,000 ppm with minted progress: ≈ 17,600 expected tries per
+sub-proof at the start, i.e. ≈ 560,000 expected evaluations per 50,000
+lot — roughly **1–4 minutes per lot for a browser multi-worker /
+multi-thread CPU miner** at the start, slower as the supply curve and
+dynamic adjustment raise the threshold. Indexer verification re-runs
+32 simulations per mint; the mint inscription carries 32 nonces.
+Workers **shard sub-proof indices** and the parent merges partial
 results; the CLI miner refreshes tip/difficulty/maxMintAmount
 during the search, aborts and restarts before the anchor expires, binds
 the exact pending tx nonce into the proof and rechecks it before
 broadcast, and mines `maxMintAmount` instead of always the full lot.
+On mainnet the CLI also waits (polling the indexer) until genesis is
+deployed and minting is open before searching or broadcasting.
 
 #### SHA-256 proof
 
@@ -208,7 +207,7 @@ quantum: ppm(minted)  = basePpm  + floor(ppmCurve * (minted / max)^2)
 sha256:  bits(minted) = baseBits + floor(curve    * (minted / max)^2)
 ```
 
-Defaults: quantum 135,000 ppm at 0%, 151,250 at 50%, 200,000 at 100%
+Defaults: quantum 120,000 ppm at 0%, about 129,900 at 50%, 135,000 at 100%
 (before dynamic adjustment); sha256 16 bits at 0%, 17 at 50%, 20 at 100%.
 
 ### Decay of unminted quota (time + FOMO activity + epoch burn)
@@ -225,7 +224,7 @@ from that point:
 rawTimeDecayed = floor(max(0, ts - deployTs - decayDelay) * decayPerHour / 3600)
 ```
 
-Defaults: 21,000,000,000 max, 100,000 per lot (210,000 lots), decay
+Defaults: 21,000,000,000 max, 50,000 per lot (420,000 lots), decay
 21,000,000/hour (210 lots/hour), longest possible window 1,000 hours
 (≈ 41.7 days).
 
@@ -246,8 +245,8 @@ R >  500: alpha = 0.8
 activityDecay(mint) = floor(amt * alphaMilli / 1000)
 ```
 
-The tier follows the rolling rate up and down: a 100,000 mint burns an
-extra 20,000 / 30,000 / 50,000 / 80,000 quota at the four tiers above.
+The tier follows the rolling rate up and down: a 50,000 mint burns an
+extra 10,000 / 15,000 / 25,000 / 40,000 quota at the four tiers above.
 
 **3. Extreme-FOMO epoch quota burn.** When `R > burnRate` (1,600
 lots/hour), the first applied block of each epoch burns `p%` of the
@@ -290,16 +289,15 @@ adj          = clamp(floor(8000 * log2((windowLots + 1) / (windowTarget + 1))),
 requiredPpm  = clamp(curvePpm(mintedBefore) + adj, ppmMin, ppmMax)
 ```
 
-Defaults: `ppmMin` 135,000 (= base; difficulty never eases below the
-supply curve), `ppmMax` 225,000. Doubling the window target rate adds
-≈ +8,000 ppm; the +24,000 cap multiplies expected work by roughly
-2.8x on the measured tail table (tail-fit variants: up to ~4x), i.e.
-~30s/lot at base becomes roughly 85–160s/lot for a GPU miner
-when crowded, with the supply curve adding more late in the mint
-(curve reaches 200,000 ppm at 100% minted). Short epochs matter: with hundreds of
-such GPUs the first epoch is the only unadjusted one — 300 machines mint
-≈ 3,600 lots in the first ~6 minutes (not ~36,000 over an unadjusted
-hour), and the adjustment caps from epoch 1. The `log2` is
+Defaults: `ppmMin` 120,000 (= base; difficulty never eases below the
+supply curve), `ppmMax` 170,000. Doubling the window target rate adds
+≈ +8,000 ppm; the +24,000 adjustment cap multiplies expected work by
+roughly 2.8x on the measured tail table (tail-fit variants: up to ~4x),
+and the supply curve reaches 135,000 ppm at 100% minted, so a lot that
+takes roughly 1–4 minutes at the start takes correspondingly longer
+when the network is crowded or late in the mint. Short epochs matter:
+the first epoch is the only unadjusted one, and the adjustment caps
+from epoch 1. The `log2` is
 computed with deterministic integer fixed-point arithmetic (`log2Fixed`,
 floor of `log2(n) * 65536`) so independent indexers derive the identical
 threshold. Validation uses the epoch of the mint block; the miner CLI
@@ -317,7 +315,7 @@ delay <= B - A <= drift
 
 and `ah` equals the canonical hash of block `A`. Delay prevents mining on a
 block you just saw (and grinding its hash); drift bounds how long a found
-proof stays usable. Defaults: delay 5, drift 32 blocks.
+proof stays usable. Defaults: delay 5, drift 64 blocks.
 
 ### Indexer validation rules
 
@@ -325,11 +323,11 @@ The indexer scans blocks in order and applies a transaction only if:
 
 1. `to == from` and `value == 0`, calldata parses as a QDECAY inscription.
 2. Deploy: ticker not already deployed; strict parameter bounds; QDCY genesis pinning (official deployer + exact genesis parameters).
-3. Mint: token deployed; `amt` is half lot (`lim/2` = 50,000) or full
-   lot (`lim` = 100,000) only, except the final partial mint below half
+3. Mint: token deployed; `amt` is half lot (`lim/2` = 25,000) or full
+   lot (`lim` = 50,000) only, except the final partial mint below half
    lot when remaining quota is under half a lot. Epoch/FOMO/dynamic-
    difficulty metering is in milli-lots (half lot = 500, full = 1000),
-   so a 50,000 mint counts as 0.5 lot;
+   so a 25,000 mint counts as 0.5 lot;
    `amt + floor(amt * alphaMilli / 1000) <= remaining` quota at the mint
    block (after that epoch's quota burn, if any); anchor age within
    `[delay, drift]`; anchor hash matches the canonical block; exactly
@@ -391,7 +389,7 @@ still cost their sender gas — that is the spam filter.
 
 Fungible balances can be split into tranches (deterministic ids, see
 above), transferred as whole tranches, and merged back. Splitting is how
-a 100,000 lot becomes tradeable/depositable pieces of any size; tranche
+a 50,000 lot becomes tradeable/depositable pieces of any size; tranche
 ownership is indexer state and double-spends are rejected.
 
 **Bridge/wrapping/liquidity are currently closed.** The indexer rejects
@@ -506,10 +504,12 @@ publish both addresses.
 - **Hot keys:** mining/transfer keys sit in `.env` in plaintext. Use a fresh
   dedicated wallet with only gas money. Never a main/cold wallet.
 - **Fairness:** both proof types favor optimized/native/GPU miners over this
-  Node implementation (the quantum simulation is dense linear algebra, very GPU-friendly). The quantum defaults are explicitly
-  GPU-calibrated (~30s/lot on a GPU miner, ~113 min/lot on one
-  dev-VM CPU thread); CPU miners are not competitive. Indexer verification
-  costs 128 simulations per mint (~0.55s CPU), so a flood of mint
+  Node implementation (the quantum simulation is dense linear algebra, very GPU-friendly).
+  The quantum defaults (32 sub-proofs, 120,000 → 135,000 ppm) target
+  roughly 1–4 minutes per 50,000 lot for a browser multi-worker /
+  multi-thread CPU miner at the start, slower under dynamic adjustment;
+  a GPU miner searches the same proof faster. Indexer verification
+  costs 32 simulations per mint, so a flood of mint
   transactions is also an indexer CPU load — rate-limit the API/scanner
   in production.
 - **Quantum naming:** the quantum proof is classical simulation only. Do
@@ -538,7 +538,7 @@ npm run simulate       # offline decay + dynamic-difficulty epoch simulation
 Offline mining benchmark (no RPC, no key, no funds):
 
 ```bash
-# WARNING: production defaults (135,000 ppm x 128 subs) take ~113 min on
+# WARNING: production defaults (120,000 ppm x 32 subs) target ~1-4 min in a browser multi-worker miner; timing on
 # one CPU thread. Use low overrides for a quick benchmark:
 node src/cli.js mine --offline --ppm 65000 --subs 4 --threads 1
 node src/cli.js mine --offline --proof sha256 --bits 16 --subs 4 --threads 4
@@ -552,8 +552,8 @@ cmake -S gpu/cuda -B gpu/cuda/build -DCMAKE_BUILD_TYPE=Release
 cmake --build gpu/cuda/build -j
 gpu/cuda/build/qdecay-gpu-miner --selftest      # consensus vectors, host+device
 gpu/cuda/build/qdecay-gpu-miner --benchmark --evals 200000
-node src/cli.js mine --gpu --amt 100000         # dry-run via CLI refresh loop
-node src/cli.js mine --gpu --amt 100000 --broadcast
+node src/cli.js mine --gpu --count 1            # dry-run via CLI refresh loop
+node src/cli.js mine --gpu --count 100000 --max-gwei 30 --broadcast
 ```
 
 The CUDA miner shares one exact fixed-point core (`gpu/cuda/qdecay_quantum.h`)
@@ -601,7 +601,7 @@ Indexer + API + dashboard:
 
 ```bash
 npm run indexer                    # http://127.0.0.1:8787/
-node src/cli.js indexer --port 8787 --start-block 26588007 --confirmations 12
+node src/cli.js indexer --port 8787 --start-block <deployBlock> --confirmations 12
 ```
 
 Checkpoint + verify:
@@ -641,23 +641,23 @@ Run locally (indexer serves API + frontend on one origin):
 
 ```bash
 QDECAY_CHAIN_ID=1 QDECAY_RPC_URL=https://ethereum-rpc.publicnode.com \
-QDECAY_WRAPPER_ADDRESS=0xde667d41e83b395a29c305260abd28b7cd42db6d \
-QDECAY_START_BLOCK=26588007 npm run indexer
+QDECAY_START_BLOCK=<deployBlock> npm run indexer
 # open http://127.0.0.1:8787/
 ```
 
 Deployment: host `public/` on any static host (GitHub/Cloudflare Pages)
 and run the indexer API on a small always-on server (2C4G class) behind
 HTTPS; set `apiBase`/`?api=` to the API origin and
-`QDECAY_CORS_ORIGINS` to the frontend origin. Browser CPU mining is
-~233 eval/s/core vs ~150,000 eval/s for a GPU miner —
-the Mine tab is for participation/testing, not competitive at production
-difficulty.
+`QDECAY_CORS_ORIGINS` to the frontend origin. Browser multi-worker
+mining targets roughly 1–4 minutes per lot at the starting difficulty,
+slower as dynamic difficulty adjusts.
 
 ## Configuration
 
 All via `.env` (see `.env.example`): `QDECAY_CHAIN_ID=1` for Ethereum mainnet, `QDECAY_RPC_URL`, `QDECAY_PRIVATE_KEY`,
-`QDECAY_SERVER_URL`, `QDECAY_MAX_GWEI`, proof selection
+`QDECAY_SERVER_URL` (indexer API; defaults to `https://qdecay.com` on
+mainnet, `http://127.0.0.1:8787` on other chains), `QDECAY_MAX_GWEI`,
+proof selection
 `PROOF_TYPE=quantum|sha256` (default quantum; `QDECAY_PROOF_TYPE` also
 accepted; legacy `PROOFMINT_*` env names still work as fallback), token parameters
 `QDECAY_TICK/MAX/LIM/PPM/PPM_CURVE/BITS/CURVE/DRIFT/DELAY/SUBS`,
@@ -674,10 +674,11 @@ the deployed token's proof type from the indexer when available.
 
 ## Deployment
 
-- Genesis block: `26588007`
-- Genesis transaction: `0xdb956eec72015f4b7e6841e5130daf8a00b57fce1ba63afb5eb7155f52d12997`
-- wQDCY wrapper: `0xde667d41e83b395a29c305260abd28b7cd42db6d`
-- Mining opened 1 hour after genesis; time decay started 2 hours after genesis.
+- Website / indexer API: https://qdecay.com — `GET /api/config` reports
+  whether genesis is deployed; `GET /api/tokens/QDCY` reports the token
+  parameters, remaining quota, and mint opening time.
+- Mining opens 1 hour after the genesis deploy; time decay starts
+  2 hours after deploy.
 - The built-in market opens after minting completes. Bridge/wrapping opens
   only by a separate later decision.
 
