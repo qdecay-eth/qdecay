@@ -1,7 +1,7 @@
 # QDECAY (QDCY) - Agent Instructions
 
 Quantum-decay inscription token on Ethereum mainnet. Website: https://qdecay.com
-Source: https://github.com/zsf196921-cmyk/qdecay
+Source: https://github.com/qdecay-eth/qdecay
 Full mining instructions: AGENT.md in the repo.
 
 ## Rules
@@ -23,7 +23,7 @@ Full mining instructions: AGENT.md in the repo.
 
 ## Mining with a bot / agent
 1. Clone the repo. Requires Node.js >= 24. No install step.
-   `git clone https://github.com/zsf196921-cmyk/qdecay && cd qdecay`
+   `git clone https://github.com/qdecay-eth/qdecay && cd qdecay`
 2. Fund a dedicated hot wallet with a small amount of ETH for gas.
    Keep its private key only in your local environment / `.env`;
    never share or commit it.

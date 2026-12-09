@@ -6,7 +6,7 @@ https://qdecay.com. Each mint is one 0-value self-transfer carrying a
 `data:,` JSON inscription; the proof is bound to your address, an
 anchor block, and your transaction nonce.
 
-- Repo: https://github.com/zsf196921-cmyk/qdecay
+- Repo: https://github.com/qdecay-eth/qdecay
 - Site / indexer API: https://qdecay.com
 - Parameters: max supply 21,000,000,000 QDCY; per mint 50,000 (full
   lot) or 25,000 (half lot); 32 sub-proofs per mint; difficulty starts
@@ -30,7 +30,7 @@ anchor block, and your transaction nonce.
 ## Setup
 
 ```bash
-git clone https://github.com/zsf196921-cmyk/qdecay && cd qdecay
+git clone https://github.com/qdecay-eth/qdecay && cd qdecay
 node --version   # must be >= 24
 
 export QDECAY_CHAIN_ID=1
@@ -102,7 +102,7 @@ node src/cli.js mine --offline --ppm 65000 --subs 4 --threads 1
 Requires an NVIDIA GPU, CUDA toolkit (nvcc), CMake >= 3.18, g++.
 
 ```bash
-git clone https://github.com/zsf196921-cmyk/qdecay && cd qdecay
+git clone https://github.com/qdecay-eth/qdecay && cd qdecay
 cmake -S gpu/cuda -B gpu/cuda/build -DCMAKE_BUILD_TYPE=Release
 cmake --build gpu/cuda/build -j
 gpu/cuda/build/qdecay-gpu-miner --selftest
