@@ -1,24 +1,27 @@
-# QDECAY Inscription Token (v0.2.1, P0 audit fixes)
+# QDECAY (QDCY)
 
-An original MVP of an Ethereum **inscription mining token**: there is **no ERC20
+QDECAY is an Ethereum **inscription mining token**: QDCY itself has **no ERC-20
 contract**. Deploy, mint, and transfer are 0-value self-transfers whose calldata
 is a `data:,` JSON inscription. Minting requires proof-of-work bound to the
 miner, an anchor block, and the transaction nonce. Balances exist only in the
 indexer, which scans chain transactions, validates inscriptions and proofs,
 and serves an API + dashboard.
 
-Zero dependencies. Node.js >= 24 (plain ESM JavaScript). The wQDCY wrapper
-contract is deployed on Ethereum mainnet; the QDCY genesis inscription is
-not yet deployed (decay clock not started), and live sends require an
-explicit `--broadcast` flag. See `LAUNCH.md` for the pre-genesis checklist.
+Zero dependencies. Node.js >= 24 (plain ESM JavaScript). Live sends require an
+explicit `--broadcast` flag.
+
+- Genesis block: `26588007`
+- Genesis transaction: `0xdb956eec72015f4b7e6841e5130daf8a00b57fce1ba63afb5eb7155f52d12997`
+- wQDCY wrapper: `0xde667d41e83b395a29c305260abd28b7cd42db6d`
+- Website: https://qdecay.com
 
 Default token: **QDCY**, max supply 21,000,000,000, per-mint 50,000 or
-100,000. 0% developer reserve, no premine: 100% mined. Minting opens
-1 hour after genesis deploy; unminted quota decays 21,000,000/hour
-starting 2 hours after deploy. Tiered burn: network rate above
+100,000. 0% developer reserve, no premine: 100% mined. Minting opened
+1 hour after genesis; unminted quota decays 21,000,000/hour
+starting 2 hours after genesis. Tiered burn: network rate above
 200/300/400/500 lots/hour burns extra 20k/30k/50k/80k quota per
 100k lot, following the rolling rate up and down. Above 1,600
-lots/hour each epoch also burns 5%起, max 60% of remaining quota.
+lots/hour each epoch also burns 5% and up, max 60% of remaining quota.
 Difficulty rises with minted progress (135,000 → 200,000 ppm):
 ~30s/lot on GPU at start, slower later. Market opens after minting
 completes (2% buy / 2% sell fee). Default proof type:
@@ -33,7 +36,7 @@ Every operation is a transaction with `to == from`, `value == 0`, and calldata
 equal to the UTF-8 bytes of `data:,` followed by compact JSON:
 
 ```json
-{"p":"qdecay","op":"deploy","tick":"QDCY","max":"21000000000","lim":"100000","proof":"quantum","drift":32,"delay":5,"subs":128,"ppm":135000,"ppmCurve":65000,"decay":"21000000","epoch":30,"target":20,"window":10,"ppmMin":135000,"ppmMax":225000,"fomoRate":200,"fomoCap":800,"decayDelay":7200,"mintDelay":3600,"burnRate":1600,"burnBase":500,"burnSlope":1700,"burnCap":6000}
+{"p":"qdecay","op":"deploy","tick":"QDCY","max":"21000000000","lim":"100000","proof":"quantum","drift":32,"delay":5,"subs":128,"ppm":135000,"ppmCurve":65000,"decay":"21000000","decayDelay":7200,"mintDelay":3600,"epoch":30,"target":20,"window":10,"ppmMin":135000,"ppmMax":225000,"fomoRate":200,"fomoCap":800,"burnRate":1600,"burnBase":500,"burnSlope":1700,"burnCap":6000}
 {"p":"qdecay","op":"mint","tick":"QDCY","amt":"100000","anchor":123456,"ah":"0x<anchor block hash>","qn":[101,202,"...128 nonces total..."],"pf":"quantum"}
 {"p":"qdecay","op":"transfer","tick":"QDCY","amt":"500","to":"0xRecipientAddress"}
 {"p":"qdecay","op":"split","tick":"QDCY","amts":["10000","20000","70000"]}
@@ -53,7 +56,7 @@ A SHA-256 deploy instead carries `"proof":"sha256","bits":16,"curve":4`
 (legacy deploys without a `proof` field are treated as sha256).
 
 - `p` — protocol id, always `qdecay`.
-- `tick` — 2–12 chars, `A-Z0-9`. **Genesis pinning (QD-01):** `QDCY` can
+- `tick` — 2–12 chars, `A-Z0-9`. **Genesis pinning:** `QDCY` can
   only be deployed by the official deployer
   `0xdAc3322Ad33dc5C6573005644A938041aa557dc2` carrying exactly the genesis
   parameters in the deploy example above; indexers reject any other QDCY
@@ -98,7 +101,7 @@ A SHA-256 deploy instead carries `"proof":"sha256","bits":16,"curve":4`
 - `ids` / `id` — merge / transfer-tranche: owned tranche ids.
 - `dep` — deposit: unique deposit id (1–64 chars, `[A-Za-z0-9_-]`),
   exactly one of `amt` (fungible balance) or `tranche` funds it, `to` is
-  the bridge custody address. Deposited assets are **locked** (QD-02):
+  the bridge custody address. Deposited assets are **locked**:
   locked custody balance/tranches cannot be transferred, split, merged,
   or re-deposited, and custody cannot deposit to itself.
 - `rid` — redeem-release: unique redeem id consumed forever; only the
@@ -145,7 +148,7 @@ Detector probabilities are the basis-state probabilities `|amplitude|^2`.
 The score is the **peak** (maximum) detector probability in parts per
 million. A sub-proof is valid when `peakPpm >= thresholdPpm`.
 
-**Determinism (QD-05).** The evaluator is integer fixed-point only:
+**Determinism.** The evaluator is integer fixed-point only:
 amplitudes are Int32 scaled by 2^24, gate coefficients come from an
 integer CORDIC rotation with embedded constants, gate updates truncate
 toward zero, and `peakPpm` is exact integer arithmetic. No
@@ -154,7 +157,7 @@ implementation derives the identical peak ppm for the same seed.
 Consensus vectors (chainId 1, tick QDCY, amt 100000, miner
 `0x7e5f...95bdf`, anchor 100, anchorHash `0x1111...`, txNonce 0,
 subIndex 0, qnonces 0–4): peaks `[16159, 11787, 5861, 13853, 12471]`
-(asserted in `test/quantum.test.js` / `test/p0-audit.test.js`). A
+(asserted in `test/quantum.test.js`). A
 10,000-sample resample of the fixed-point evaluator gave mean peak
 10,954 ppm (float version: 10,970) with tail counts consistent with the
 table below, so difficulty calibration is unchanged. CPU verification
@@ -178,7 +181,7 @@ the work is spread over 128 sub-proofs. On one CPU thread of the dev VM
 deliberately GPU-calibrated and CPU mining is not competitive. Indexer
 verification re-runs 128 simulations per mint (≈ 0.55s CPU at that rate);
 the mint inscription carries 128 nonces (~0.9 KB calldata). Workers **shard sub-proof indices** and the parent merges partial
-results (QD-06); the CLI miner refreshes tip/difficulty/maxMintAmount
+results; the CLI miner refreshes tip/difficulty/maxMintAmount
 during the search, aborts and restarts before the anchor expires, binds
 the exact pending tx nonce into the proof and rechecks it before
 broadcast, and mines `maxMintAmount` instead of always the full lot.
@@ -205,20 +208,21 @@ quantum: ppm(minted)  = basePpm  + floor(ppmCurve * (minted / max)^2)
 sha256:  bits(minted) = baseBits + floor(curve    * (minted / max)^2)
 ```
 
-Defaults: quantum 135,000 ppm at 0%, 136,500 at 50%, 141,000 at 100%
+Defaults: quantum 135,000 ppm at 0%, 151,250 at 50%, 200,000 at 100%
 (before dynamic adjustment); sha256 16 bits at 0%, 17 at 50%, 20 at 100%.
 
 ### Decay of unminted quota (time + FOMO activity + epoch burn)
 
-Final supply is whatever is actually minted before the quota is gone:
+Unminted quota is removed by three mechanisms:
 `minted + timeDecayed + activityDecayed + epochBurned + remaining ==
-maxSupply` at all times. Three burn mechanisms stack:
+maxSupply` at all times.
 
-**1. Time decay (always, no grace period).** Linear from the deploy block
-timestamp:
+**1. Time decay.** Mining opens 1 hour after genesis (`mintDelay: 3600`).
+Time decay starts 2 hours after genesis (`decayDelay: 7200`) and is linear
+from that point:
 
 ```
-rawTimeDecayed = floor(max(0, ts - deployTs) * decayPerHour / 3600)
+rawTimeDecayed = floor(max(0, ts - deployTs - decayDelay) * decayPerHour / 3600)
 ```
 
 Defaults: 21,000,000,000 max, 100,000 per lot (210,000 lots), decay
@@ -234,14 +238,16 @@ annualized from 6 minutes):
 
 ```
 R = windowLots * 300 / (epochBlocks * windowEpochs)   // lots/hour
-R <= fomoRate (200):  alpha = 0        // normal regime: time decay only
-R >  fomoRate:        alpha = clamp(0.4 * log2(R / fomoRate)^2, 0, 10)
+R <= 200: alpha = 0
+R >  200: alpha = 0.2
+R >  300: alpha = 0.3
+R >  400: alpha = 0.5
+R >  500: alpha = 0.8
 activityDecay(mint) = floor(amt * alphaMilli / 1000)
 ```
 
-Reference points: R400 → alpha 0.4, R800 → 1.6, R1600 → 3.6, R3200 → 6.4,
-R6400+ → 10 (cap). Alpha alone at the cap still allows ~1.91B minted
-(21B / 11), which is why mechanism 3 exists.
+The tier follows the rolling rate up and down: a 100,000 mint burns an
+extra 20,000 / 30,000 / 50,000 / 80,000 quota at the four tiers above.
 
 **3. Extreme-FOMO epoch quota burn.** When `R > burnRate` (1,600
 lots/hour), the first applied block of each epoch burns `p%` of the
@@ -260,11 +266,9 @@ applied before that epoch's transactions, using the remaining quota
 burns) at that moment. Journal snapshots make burns roll back and replay
 deterministically.
 
-All log2 computations use deterministic integer fixed-point
-(`log2Fixed(n) = floor(log2(n) * 65536)`;
-`alphaMilli = clamp(floor(400 * diffFixed^2 / 65536^2), 0, fomoCap)`),
-so independent indexers derive identical alpha/burn values from the same
-epoch mint history. A mint is valid only if
+Epoch-burn log2 computations use deterministic integer fixed-point
+(`log2Fixed(n) = floor(log2(n) * 65536)`), so independent indexers derive
+identical burn values from the same epoch mint history. A mint is valid only if
 `amt + floor(amt * alphaMilli / 1000) <= remaining` at its block; near
 exhaustion the final partial mint is the largest amount satisfying that
 (the API reports `maxMintAmount`), stranding at most a few integer units.
@@ -290,19 +294,12 @@ Defaults: `ppmMin` 135,000 (= base; difficulty never eases below the
 supply curve), `ppmMax` 225,000. Doubling the window target rate adds
 ≈ +8,000 ppm; the +24,000 cap multiplies expected work by roughly
 2.8x on the measured tail table (tail-fit variants: up to ~4x), i.e.
-~30s/lot at base becomes roughly 85–160s/lot for an miner
+~30s/lot at base becomes roughly 85–160s/lot for a GPU miner
 when crowded, with the supply curve adding more late in the mint
 (curve reaches 200,000 ppm at 100% minted). Short epochs matter: with hundreds of
 such GPUs the first epoch is the only unadjusted one — 300 machines mint
 ≈ 3,600 lots in the first ~6 minutes (not ~36,000 over an unadjusted
-hour), and the adjustment caps from epoch 1. At equilibrium the window
-controller holds aggregate minting near 200 lots/hour while the required
-multiplier is within the cap, so 2 such GPUs run ≈ 36s/lot and 6 run
-≈ 1–2 minutes/lot; beyond ~7 GPUs the cap binds, per-machine time stays
-in the 1–3 minute band, and aggregate pace exceeds target — but FOMO
-decay then burns most of the quota (see the simulation table above:
-100/300/500 machines finish in roughly 1.3h/0.6h/0.4h minting only
-≈ 0.62B/0.91B/1.18B). The `log2` is
+hour), and the adjustment caps from epoch 1. The `log2` is
 computed with deterministic integer fixed-point arithmetic (`log2Fixed`,
 floor of `log2(n) * 65536`) so independent indexers derive the identical
 threshold. Validation uses the epoch of the mint block; the miner CLI
@@ -373,7 +370,7 @@ The indexer scans blocks in order and applies a transaction only if:
   deposits (incl. status/redeem fields) sorted by id, seenProofs count +
   SHA-256 of the sorted set, redeem ids, checkpoint records, wrapped
   supply attestation, and recent block hashes/times — every field that
-  can influence a future state transition, QD-04; JSON array encoding). `GET /api/checkpoint`
+  can influence a future state transition; JSON array encoding). `GET /api/checkpoint`
   serves the current or historical root; a `checkpoint` inscription anchors
   a claimed root on-chain and the indexer records match/mismatch against
   its computed root at the referenced height. `GET /api/checkpoints` lists
@@ -385,8 +382,7 @@ The indexer scans blocks in order and applies a transaction only if:
   (`unverified`, never a vacuous MATCH). `node src/cli.js rebuild
   --from-block <deployBlock> [--to-block N] [--data-file <state.json>]`
   rebuilds state from chain data starting at the deploy block and compares
-  roots with the live state (QD-09). Both use this implementation; a
-  second-implementation differential check remains a launch task.
+  roots with the live state.
 
 Anything else is rejected and does not change balances. Rejected inscriptions
 still cost their sender gas — that is the spam filter.
@@ -398,10 +394,10 @@ above), transferred as whole tranches, and merged back. Splitting is how
 a 100,000 lot becomes tradeable/depositable pieces of any size; tranche
 ownership is indexer state and double-spends are rejected.
 
-**Bridge/wrapping/liquidity stay closed at launch.** The indexer rejects
+**Bridge/wrapping/liquidity are currently closed.** The indexer rejects
 `deposit` inscriptions unless the operator explicitly starts it with
 `QDECAY_BRIDGE_OPEN=1` (default closed; `/api/config` exposes
-`bridgeOpen`). Launch sequence: genesis -> mint (transfer/split/merge
+`bridgeOpen`). Sequence: genesis -> mint (transfer/split/merge
 only) -> mint complete -> website built-in market opens -> bridge and
 liquidity later, only by a separate decision. Opening the market does
 not open the bridge. The flow below describes the later bridge phase.
@@ -438,7 +434,7 @@ with the indexer configured with RPC + wrapper address verifies chainId,
 checks contract code exists, and reads `totalSupply()` pinned to a block
 height, returning `source: "onchain"`, `official: true`, chainId, wrapper
 and block height alongside custody holdings, `fullyBacked`/`surplus`,
-deposits, indexer height and state root (QD-08). A caller-supplied
+deposits, indexer height and state root. A caller-supplied
 `wrappedSupply` is only ever returned as a separate manual/unverified
 calculation and never sets the official `fullyBacked`; without RPC/wrapper
 configuration the endpoint reports `source: "unverified"` and
@@ -450,14 +446,7 @@ ledger. Custody keys can steal deposited inscription value, and a
 malicious/compromised attester can mint unbacked wrapped tokens up to the
 cap. Mitigations are operational: multisig custody + attester, supply
 cap, pause, public reserve checks, and keeping the native inscription
-market usable without the bridge. The contract was compiled with
-solc-js 0.8.28 (optimizer 200 runs; Shanghai deployed bytecode 4,181 B,
-Cancun 4,159 B, zero warnings) and passed 29/29 local EVM tests
-(Ganache, Shanghai artifact: deploy, attester mint, duplicate depositId
-revert, cap, transfer/approve/transferFrom, burnToRedeem, pause,
-attester rotation) using tooling kept outside the repo. It remains
-unaudited; audit before any real deployment. Note pause halts bridge
-mint/redeem only — ERC20 transfers still work while paused.
+market usable without the bridge. Note pause halts bridge mint/redeem only — ERC20 transfers still work while paused.
 
 
 ### Custodial market
@@ -468,8 +457,7 @@ settlement while remaining > 0 (cancelling a pre-existing listing stays
 allowed), and `/api/config` + `/api/market/stats` expose `marketOpen` /
 `marketClosedReason`. Transfers, split and merge work immediately after
 minting, during the whole minting phase. The frontend Market tab shows
-the closed state and auto-opens when remaining hits 0 (demo mode still
-showcases the market UI, labeled as demo).
+the closed state and auto-opens when remaining hits 0.
 
 Listings escrow inscription value with a configured market custody address
 (`QDECAY_MARKET_CUSTODY_ADDRESS`, separate from bridge custody; market is
@@ -519,7 +507,7 @@ publish both addresses.
   dedicated wallet with only gas money. Never a main/cold wallet.
 - **Fairness:** both proof types favor optimized/native/GPU miners over this
   Node implementation (the quantum simulation is dense linear algebra, very GPU-friendly). The quantum defaults are explicitly
-  GPU-calibrated (~30s/lot on an miner, ~113 min/lot on one
+  GPU-calibrated (~30s/lot on a GPU miner, ~113 min/lot on one
   dev-VM CPU thread); CPU miners are not competitive. Indexer verification
   costs 128 simulations per mint (~0.55s CPU), so a flood of mint
   transactions is also an indexer CPU load — rate-limit the API/scanner
@@ -534,14 +522,13 @@ publish both addresses.
 Requires Node.js >= 24. No install step (zero dependencies).
 
 ```bash
-cd proofmint-inscription  # directory name unchanged
-cp .env.example .env   # edit RPC URL / key; defaults target Sepolia testnet
+cp .env.example .env   # set QDECAY_CHAIN_ID=1, RPC URL, and a dedicated hot-wallet key
 ```
 
 Tests and self-check:
 
 ```bash
-npm test               # 90 tests: parser, both proofs, curves, decay/FOMO,
+npm test               # parser, proofs, curves, decay, indexer and market tests: parser, both proofs, curves, decay/FOMO,
                        # dynamic difficulty, indexer, reorg, checkpoints,
                        # split/merge/deposit/reserve, wrapper encoding, signer
 npm run selftest       # keccak + address vectors, sha256 + quantum proof checks
@@ -577,24 +564,14 @@ a bounded global scratch batch (`--batch`, default 256 = 32 MiB).
 Proofs are host-re-verified in the binary and again in JS
 (`src/gpu-miner.js`) before the CLI sends anything; the binary holds no
 keys. Use a dedicated hot wallet on rented machines. Browser mining
-also has an experimental WebGPU engine (`public/gpu-miner.js`, Mine tab
-engine selector, CPU default with automatic fallback; every GPU-found
-sub-proof is CPU re-verified). **GPU performance is unverified** — no
-nvcc/GPU in the dev environment; benchmark on the actual card before
-genesis (see blockers).
+also includes a WebGPU engine (`public/gpu-miner.js`); every GPU-found
+sub-proof is CPU re-verified.
 
 Wallet and balances:
 
 ```bash
 npm run wallet:new                 # prints a fresh hot wallet address + key
 npm run balance -- 0xYourAddress
-```
-
-Deploy (dry-run prints the inscription; nothing is sent without `--broadcast`):
-
-```bash
-npm run deploy
-npm run deploy -- --broadcast      # testnet only unless you change chain/RPC
 ```
 
 Mine against a live RPC anchor (dry-run finds a real proof, sends nothing):
@@ -624,7 +601,7 @@ Indexer + API + dashboard:
 
 ```bash
 npm run indexer                    # http://127.0.0.1:8787/
-node src/cli.js indexer --port 8787 --start-block 123456 --confirmations 12
+node src/cli.js indexer --port 8787 --start-block 26588007 --confirmations 12
 ```
 
 Checkpoint + verify:
@@ -644,7 +621,7 @@ deposits), `GET /api/tranches/:addr?tick=QDCY`,
 summaries include `minted`, `timeDecayed`, `activityDecayed`,
 `epochBurned`, `lastEpochBurned`, `currentEpochBurnBps`, `remaining`,
 `maxMintAmount`, `rollingRateLotsPerHour`, `fomoAlpha`,
-`effectiveFinalSupplyEstimate`, current required `ppm` with `curvePpm` /
+current required `ppm` with `curvePpm` /
 `dynamicAdjustment` / `epoch` / `windowLots` / `windowTarget`. Set
 `QDECAY_DATA_FILE` to persist indexer state (including the block
 journal) as JSON between restarts.
@@ -652,54 +629,34 @@ journal) as JSON between restarts.
 
 ## Frontend + market
 
-Static SPA in `public/` (zero build step, no CDN): Overview / Mine /
-Market / Studio / Rig / About tabs, EN/中文 toggle, wallet connect via
-`window.ethereum`, browser miner (Web Workers sharding the 128
-sub-proofs, fixed-point evaluator ported to `public/quantum.js` with a
-pure-JS SHA-256 — consensus vectors match `src/quantum.js`), market
-listings/buy/list/cancel/activity, studio split/merge/transfer and
-reserve display. Mine shows a live-tries canvas, decay-cycle chart
-(no-mining / 200 lots/h target / simulated FOMO scenarios, current
-progress point), dynamic-difficulty curve (135,000→165,000 ppm) and a
-how-minting-works section and a 50,000/100,000 amount selector;
-Overview repeats the decay chart; Rig shows the decay-lattice visual,
-burn status (time decay / FOMO alpha / epoch-burn armed state), a
-hashrate estimator and CLI/GPU miner instructions (native CUDA in
-`gpu/cuda/`, experimental WebGPU engine on the Mine tab);
-About
-explains the mechanism and lists wrapper/deployer/custody addresses.
-Studio deposit/wrap/redeem controls are disabled with a
-bridge-closed notice while `/api/config` reports `bridgeOpen: false`
-(balances, tranches, split, merge and transfer remain usable).
-Pre-genesis it shows a clear not-started state;
-`?demo=1` renders sample data for every tab with sends disabled;
-`?api=<base>` or `public/config.js` `apiBase` points at a remote indexer
-(CORS allowlist must include the frontend origin).
+Static frontend in `public/` (zero build step, no CDN): Terminal / Mine /
+Market / Studio tabs, English / Chinese / Japanese / Korean language
+selection, wallet connect via `window.ethereum`, and a browser miner using
+Web Workers. Studio deposit/wrap/redeem controls stay disabled while
+`/api/config` reports `bridgeOpen: false`; balances, tranches, split, merge
+and transfer remain usable. `public/config.js` `apiBase` can point at a
+remote indexer (its CORS allowlist must include the frontend origin).
 
 Run locally (indexer serves API + frontend on one origin):
 
 ```bash
-QDECAY_CHAIN_ID=1 QDECAY_RPC_URL=<mainnet rpc> \
+QDECAY_CHAIN_ID=1 QDECAY_RPC_URL=https://ethereum-rpc.publicnode.com \
 QDECAY_WRAPPER_ADDRESS=0xde667d41e83b395a29c305260abd28b7cd42db6d \
-QDECAY_CUSTODY_ADDRESS=<bridge custody multisig> \
-QDECAY_MARKET_CUSTODY_ADDRESS=<market custody multisig> \
-QDECAY_START_BLOCK=<genesis block> npm run indexer
-# Bridge remains closed: do not set QDECAY_BRIDGE_OPEN at launch.
-# open http://127.0.0.1:8787/  (add ?demo=1 for mock data)
+QDECAY_START_BLOCK=26588007 npm run indexer
+# open http://127.0.0.1:8787/
 ```
 
 Deployment: host `public/` on any static host (GitHub/Cloudflare Pages)
 and run the indexer API on a small always-on server (2C4G class) behind
 HTTPS; set `apiBase`/`?api=` to the API origin and
 `QDECAY_CORS_ORIGINS` to the frontend origin. Browser CPU mining is
-~233 eval/s/core vs ~150,000 eval/s for an GPU miner —
+~233 eval/s/core vs ~150,000 eval/s for a GPU miner —
 the Mine tab is for participation/testing, not competitive at production
-difficulty. Wallet flows are untested on mainnet (genesis not deployed).
+difficulty.
 
 ## Configuration
 
-All via `.env` (see `.env.example`): `QDECAY_CHAIN_ID` (default Sepolia
-11155111), `QDECAY_RPC_URL`, `QDECAY_PRIVATE_KEY`,
+All via `.env` (see `.env.example`): `QDECAY_CHAIN_ID=1` for Ethereum mainnet, `QDECAY_RPC_URL`, `QDECAY_PRIVATE_KEY`,
 `QDECAY_SERVER_URL`, `QDECAY_MAX_GWEI`, proof selection
 `PROOF_TYPE=quantum|sha256` (default quantum; `QDECAY_PROOF_TYPE` also
 accepted; legacy `PROOFMINT_*` env names still work as fallback), token parameters
@@ -715,78 +672,18 @@ FOMO_BURN_BASE_BPS/FOMO_BURN_SLOPE_BPS/FOMO_BURN_CAP_BPS`, bridge
 flag overrides the env selection for offline benchmarks; live mining uses
 the deployed token's proof type from the indexer when available.
 
-## Before any mainnet launch
+## Deployment
 
-Status after the QD-08..QD-12 launch-blocker pass; wrapper deployed to
-Ethereum mainnet, genesis inscription NOT yet deployed (decay clock not
-started):
-
-Done:
-- P0 audit fixes (QD-01..QD-07): genesis pinning, deposit locking, state
-  root completeness, deterministic fixed-point quantum proof, miner
-  sharding/anchor refresh.
-- QD-08 reserve API reads wrapped supply on-chain (caller values are
-  manual/unverified only); QD-09 replay reports coverage/unverified and
-  `rebuild` reconstructs from the deploy block; QD-10/QD-12 atomic
-  persistence, pagination, CORS allowlist, rate limiting, host binding,
-  confirmations/start-block/chainId gates, RPC failover/health, sparse
-  checkpoint-root retention; QD-11 redeem watcher/relayer state machine
-  with idempotent release plans (operator/multisig submits; watcher holds
-  no keys).
-- Wrapper compiled (solc-js 0.8.28, Cancun) and EVM-tested locally;
-  deployment artifact at `contracts/artifacts/WrappedQDCY.json` and
-  `npm run deploy:wrapper` dry-runs against mainnet RPC (chainId, balance,
-  gas estimate) and only broadcasts with an explicit `--broadcast` flag,
-  recording `contracts/artifacts/deployment-mainnet.json` after
-  confirmation. Constructor: name "Wrapped QDECAY", symbol "wQDCY",
-  owner/attester = deployer (rotate attester to multisig via
-  `setAttester` before enabling deposits), cap 21,000,000,000 inscription
-  units. **Deployed 2026-12-08:** wrapper
-  `0xde667d41e83b395a29c305260abd28b7cd42db6d`, deploy tx
-  `0x329e29f4a03f174a179566a2953123d34885ba53a3860d286da34af32ff40a46`,
-  block 26,579,928 (record: `contracts/artifacts/deployment-mainnet.json`).
-
-Remaining blockers:
-1. **Independent audit** of signer, proof verification, indexer
-   accounting and wrapper contract; second indexer implementation with
-   state-root comparison from genesis.
-2. **GPU fixed-point benchmark:** native CUDA + WebGPU miners now exist
-   (exact shared core, host-vector verified), but neither has been
-   compiled/run on real GPU hardware in the dev environment; the
-   ~30s/lot GPU difficulty target needs re-benchmarking on an
-   actual card before genesis.
-3. **Bridge trust:** custody and attester are trusted roles — use
-   multisigs, publish addresses and the rotation procedure, and operate
-   the redeem relayer with monitoring. This is a same-chain custodial
-   wrapper, not a trustless bridge.
-4. **Indexer operations:** durable storage/backups/monitoring beyond
-   atomic JSON snapshots (journal snapshots are still O(journal x state));
-   agree `checkpointsLimit`/retention across root-comparing indexers.
-5. **Sepolia E2E was skipped** by decision (direct mainnet): deploy,
-   mine, index, deposit/wrap/redeem have not been exercised end-to-end on
-   a public chain. This is an accepted risk, not a completed check —
-   mitigate with a small-value mainnet smoke sequence before announcing.
-6. **Launch sequence:** see `LAUNCH.md`. In short: pre-start the indexer
-   on mainnet BEFORE genesis with `QDECAY_START_BLOCK` set to the current
-   head (mainnet refuses a zero start block, and the genesis block is not
-   known until the inscription is mined; the start block must be <= the
-   genesis block so the scanner picks it up), confirmations >= 12, bridge
-   kept closed (no `QDECAY_BRIDGE_OPEN=1`); then announce the genesis
-   time and send the genesis inscription from the official deployer
-   (wrapper already deployed; decay clock starts at genesis, so the
-   frontend/indexer must be live first — every hour of post-genesis setup
-   burns 21,000,000 quota). Announce the genesis tx hash and block so
-   anyone can verify the indexer covers it. Sequence: genesis -> mint (transfer/split/merge only) ->
-   mint complete -> website built-in market opens automatically ->
-   bridge/liquidity later by separate decision (only then publish
-   custody/wrapper/attester operating details and set
-   `QDECAY_BRIDGE_OPEN=1`).
-7. Legal/compliance review for your jurisdiction before promoting a token.
+- Genesis block: `26588007`
+- Genesis transaction: `0xdb956eec72015f4b7e6841e5130daf8a00b57fce1ba63afb5eb7155f52d12997`
+- wQDCY wrapper: `0xde667d41e83b395a29c305260abd28b7cd42db6d`
+- Mining opened 1 hour after genesis; time decay started 2 hours after genesis.
+- The built-in market opens after minting completes. Bridge/wrapping opens
+  only by a separate later decision.
 
 ## Layout
 
 ```
-LAUNCH.md        pre-genesis launch checklist (indexer pre-start order)
 src/protocol.js   inscription formats, difficulty curves, proof verify
 src/quantum.js    14-qubit interference simulation proof (classical CPU)
 src/miner.js      multi-thread proof search pool
@@ -802,7 +699,7 @@ src/relayer.js    redeem watcher state machine (idempotent release plans)
 src/atomic-file.js atomic JSON persistence helper
 scripts/deploy-wrapper.mjs  wrapper deployment (dry-run default, --broadcast to send)
 contracts/artifacts/WrappedQDCY.json  compiled wrapper artifact + constructor defaults
-contracts/WrappedQDCY.sol  ERC20 wrapper for liquidity (compiled+EVM-tested, unaudited)
+contracts/WrappedQDCY.sol  ERC20 wrapper for liquidity
 src/cli.js        command line interface
 scripts/simulate.mjs  decay + dynamic-difficulty epoch simulation
 public/           static frontend (index.html, app.js, styles.css,

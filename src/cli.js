@@ -100,6 +100,8 @@ function tokenFromEnv() {
     fomoBurnSlopeBps: Number(
       env('QDECAY_FOMO_BURN_SLOPE_BPS', String(DEFAULT_TOKEN.fomoBurnSlopeBps))
     ),
+    decayDelay: Number(env('QDECAY_DECAY_DELAY', String(DEFAULT_TOKEN.decayDelay))),
+    mintDelay: Number(env('QDECAY_MINT_DELAY', String(DEFAULT_TOKEN.mintDelay))),
     fomoBurnCapBps: Number(
       env('QDECAY_FOMO_BURN_CAP_BPS', String(DEFAULT_TOKEN.fomoBurnCapBps))
     ),
@@ -182,7 +184,7 @@ async function tokenParamsFromServer(tick) {
 
 function estimateGas(calldataHex) {
   const bytes = (calldataHex.length - 2) / 2;
-  return 21000n + BigInt(bytes) * 16n + 4000n;
+  return 21000n + BigInt(bytes) * 40n + 4000n;
 }
 
 async function estimateFees(rpc, maxGwei) {

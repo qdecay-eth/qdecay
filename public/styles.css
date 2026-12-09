@@ -204,6 +204,8 @@ a:hover { text-decoration: underline; }
 .btn-danger { background: rgba(244, 63, 94, 0.1); border-color: var(--border-decay); color: #fb7185; }
 .btn-danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.2); border-color: var(--decay); }
 .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.74rem; }
+.lang-select { appearance: auto; }
+.lang-select option { background: var(--bg-elevated); color: var(--ink); }
 
 .pulse-dot {
   width: 7px; height: 7px; border-radius: 50%;
